@@ -104,6 +104,7 @@ export const ROLE_NAMES: Record<string, string> = {
 export type Tone = "neutral" | "success" | "warning" | "danger" | "info";
 
 const STATUS: Record<string, [string, Tone]> = {
+  published: ["Dipublikasikan", "success"], registration_open: ["Pendaftaran dibuka", "success"], registration_closed: ["Pendaftaran ditutup", "neutral"], ongoing: ["Berlangsung", "info"], cancelled: ["Dibatalkan", "danger"], needs_correction: ["Perlu perbaikan", "warning"], scheduled: ["Terjadwal", "info"], live: ["Berlangsung", "success"], finished: ["Selesai · Belum disahkan", "warning"], validated: ["Disahkan", "success"], postponed: ["Ditunda", "warning"], assigned: ["Menunggu jawaban", "warning"], removed: ["Dicabut", "neutral"], planned: ["Direncanakan", "info"], done: ["Selesai", "success"], pending_guardian: ["Menunggu keputusan wali", "warning"], forwarded: ["Diteruskan kepada wali", "info"], issued: ["Belum dibayar", "warning"], paid: ["Lunas", "success"], void: ["Dibatalkan", "neutral"], hadir: ["Hadir", "success"], izin: ["Izin", "info"], sakit: ["Sakit", "warning"], alpa: ["Alpa", "neutral"],
   // organisasi
   draft: ["Draf", "neutral"],
   submitted: ["Diajukan", "info"],
@@ -238,4 +239,14 @@ export function heldRoles(me: Me): string[] {
   }
   for (const r of me.platform_roles) s.add(r);
   return [...s];
+}
+
+/** First workspace depends on assigned roles; a valid explicitly saved choice wins. */
+export function defaultWorkspaceKey(me: Me, saved?: string | null): string {
+  const spaces = workspacesOf(me);
+  if (saved && spaces.some(w => w.key === saved)) return saved;
+  if (me.platform_roles.some(r => ['PAD','GOV','AUD','FIN','AST','ASV','SUP'].includes(r))) return 'platform';
+  if (me.platform_roles.includes('VER')) return 'verifier';
+  if (me.children_count > 0) return 'wali';
+  return spaces.find(w => w.kind === 'org')?.key ?? spaces.find(w => w.kind === 'pelatih')?.key ?? 'wali';
 }

@@ -59,7 +59,7 @@ function Platform() {
                     label: "Peran platform",
                     options: Object.fromEntries(
                       Object.entries(ROLE_NAMES).filter(([k]) =>
-                        ["SUP", "VER", "PAD", "GOV", "FIN", "AUD", "AST", "ASV"].includes(k),
+                        ["SUP", "VER", "PAD", "GOV", "FIN", "AUD", "AST", "ASV", "SCT"].includes(k),
                       ),
                     ),
                   },

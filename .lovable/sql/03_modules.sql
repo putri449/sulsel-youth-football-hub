@@ -21,6 +21,9 @@ create table public.competitions (
   description text check (description is null or char_length(description) <= 2000),
   regulation_text text check (regulation_text is null or char_length(regulation_text) <= 6000),
   regulation_version int not null default 0,
+  points_win int not null default 3 check (points_win between 0 and 10),
+  points_draw int not null default 1 check (points_draw between 0 and 10),
+  rules_confirmed boolean not null default false,
   status text not null default 'draft'
     check (status in ('draft','published','registration_open','registration_closed','ongoing','completed','cancelled')),
   created_by_person uuid not null references public.persons(id),
@@ -36,6 +39,7 @@ create table public.competition_categories (
   id uuid primary key default gen_random_uuid(),
   competition_id uuid not null references public.competitions(id),
   age_group_id uuid not null references public.age_groups(id),
+  cutoff_date date not null,
   format text not null default 'liga' check (format in ('liga','gugur')),
   max_teams int not null default 8 check (max_teams between 2 and 64),
   min_players int not null default 7 check (min_players between 1 and 30),
@@ -339,7 +343,7 @@ create function public._eligibility_snapshot(_team uuid, _category uuid) returns
     ) order by x.jersey_number nulls last, x.full_name), '[]'::jsonb)
   from (
     select p.id as pid, p.full_name, pp.football_id, extract(year from p.birth_date)::int as birth_year, r.jersey_number,
-      (extract(year from c.start_date)::int - extract(year from p.birth_date)::int) <= ag.max_age as age_ok,
+      public._age_on(p.birth_date, cc.cutoff_date) <= ag.max_age as age_ok,
       exists (select 1 from guardian_relationships g where g.player_person_id = p.id and g.status = 'verified') as guardian_ok,
       exists (select 1 from consent_records cr where cr.player_person_id = p.id and cr.purpose_code = 'kompetisi' and cr.status = 'granted') as consent_ok
     from competition_categories cc join competitions c on c.id = cc.competition_id join age_groups ag on ag.id = cc.age_group_id
@@ -368,6 +372,16 @@ begin
   end if;
 end $$;
 
+
+create function public._competition_player_active(_player uuid) returns boolean language sql stable security definer set search_path = public as $$
+ select exists(select 1 from consent_records where player_person_id=_player and purpose_code='kompetisi' and status='granted')
+ and exists(select 1 from guardian_relationships where player_person_id=_player and status='verified')
+$$;
+create function public._redact_competition_roster(_snapshot jsonb) returns jsonb language sql stable security definer set search_path = public as $$
+ select coalesce(jsonb_agg(case when public._competition_player_active((e->>'player_person_id')::uuid) then e
+ else jsonb_build_object('jersey_number',e->'jersey_number','full_name',null,'football_id',null,'birth_year',null,'consent_ok',false,'guardian_ok',false,'age_ok',e->'age_ok','eligible',false) end),'[]'::jsonb) from jsonb_array_elements(_snapshot) e
+$$;
+
 -- ---------- competitions ----------
 create function public.create_competition(_org uuid, _name text, _regency text, _location text, _start_date date, _end_date date, _description text)
 returns uuid language plpgsql security definer set search_path = public as $$
@@ -386,36 +400,36 @@ begin
   return v_id;
 end $$;
 
-create function public.update_competition(_id uuid, _name text, _regency text, _location text, _start_date date, _end_date date, _description text, _regulation text)
+create function public.update_competition(_id uuid, _name text, _regency text, _location text, _start_date date, _end_date date, _description text, _regulation text, _points_win int, _points_draw int, _confirmed boolean)
 returns void language plpgsql security definer set search_path = public as $$
 declare v_c competitions; v_reg text := nullif(trim(_regulation), '');
 begin
   perform _require_person();
   select * into v_c from competitions where id = _id for update;
   if v_c.id is null or not is_org_admin(v_c.organization_id) then raise exception 'Event tidak ditemukan.' using errcode = '42501'; end if;
-  if v_c.status in ('completed','cancelled') then raise exception 'Event sudah ditutup.'; end if;
+  if v_c.status <> 'draft' then raise exception 'Regulasi dan informasi event dikunci setelah publikasi.'; end if;
   if char_length(trim(coalesce(_name, ''))) < 3 then raise exception 'Nama event minimal 3 karakter.'; end if;
   if _start_date is null or _end_date is null or _end_date < _start_date then raise exception 'Periksa tanggal mulai dan selesai.'; end if;
   update competitions set name = trim(_name), regency = coalesce(nullif(trim(_regency), ''), regency), location = nullif(trim(_location), ''),
     start_date = _start_date, end_date = _end_date, description = nullif(trim(_description), ''), regulation_text = v_reg,
     regulation_version = case when v_reg is distinct from v_c.regulation_text then v_c.regulation_version + 1 else v_c.regulation_version end,
-    updated_at = now() where id = _id;
+    points_win = _points_win, points_draw = _points_draw, rules_confirmed = coalesce(_confirmed, false), updated_at = now() where id = _id;
   perform _audit('event.diperbarui', 'competition', _id, v_c.organization_id, null,
     jsonb_build_object('regulasi_berubah', v_reg is distinct from v_c.regulation_text));
 end $$;
 
-create function public.add_competition_category(_competition uuid, _age_group uuid, _format text, _max_teams int, _min_players int, _fee int)
+create function public.add_competition_category(_competition uuid, _age_group uuid, _format text, _max_teams int, _min_players int, _fee int, _cutoff date)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare v_c competitions; v_id uuid;
 begin
   perform _require_person();
   select * into v_c from competitions where id = _competition;
   if v_c.id is null or not is_org_admin(v_c.organization_id) then raise exception 'Event tidak ditemukan.' using errcode = '42501'; end if;
-  if v_c.status not in ('draft','published') then raise exception 'Kategori hanya dapat ditambah sebelum pendaftaran dibuka.'; end if;
+  if v_c.status <> 'draft' then raise exception 'Kategori hanya dapat ditambah sebelum pendaftaran dibuka.'; end if;
   if not exists (select 1 from age_groups where id = _age_group) then raise exception 'Kelompok usia tidak valid.'; end if;
   if exists (select 1 from competition_categories where competition_id = _competition and age_group_id = _age_group) then raise exception 'Kategori usia ini sudah ada.'; end if;
-  insert into competition_categories (competition_id, age_group_id, format, max_teams, min_players, fee_amount)
-    values (_competition, _age_group, coalesce(nullif(_format, ''), 'liga'), coalesce(_max_teams, 8), coalesce(_min_players, 7), coalesce(_fee, 0)) returning id into v_id;
+  insert into competition_categories (competition_id, age_group_id, format, max_teams, min_players, fee_amount, cutoff_date)
+    values (_competition, _age_group, coalesce(nullif(_format, ''), 'liga'), coalesce(_max_teams, 8), coalesce(_min_players, 7), coalesce(_fee, 0), _cutoff) returning id into v_id;
   perform _audit('event.kategori_ditambah', 'competition_category', v_id, v_c.organization_id, null);
   return v_id;
 end $$;
@@ -448,7 +462,9 @@ begin
     when 'ongoing' then _status in ('completed','cancelled')
     else false end;
   if not v_ok then raise exception 'Perubahan status event tidak diizinkan dari status saat ini.'; end if;
+  if _status = 'cancelled' and exists (select 1 from matches where competition_id = _id and status not in ('cancelled','postponed')) then raise exception 'Batalkan atau selesaikan pertandingan terkait terlebih dahulu.'; end if;
   if _status = 'published' then
+    if not v_c.rules_confirmed then raise exception 'Konfirmasi regulasi oleh penyelenggara sebelum publikasi.'; end if;
     if not exists (select 1 from competition_categories where competition_id = _id) then raise exception 'Tambahkan minimal satu kategori usia sebelum publikasi.'; end if;
     if coalesce(trim(v_c.regulation_text), '') = '' then raise exception 'Isi regulasi event sebelum publikasi.'; end if;
   end if;
@@ -499,15 +515,15 @@ begin
   return jsonb_build_object(
     'competition', jsonb_build_object('id', v_c.id, 'name', v_c.name, 'regency', v_c.regency, 'location', v_c.location, 'start_date', v_c.start_date,
       'end_date', v_c.end_date, 'description', v_c.description, 'regulation_text', v_c.regulation_text, 'regulation_version', v_c.regulation_version,
-      'status', v_c.status, 'organization_id', v_c.organization_id, 'org_name', (select name from organizations where id = v_c.organization_id)),
+      'points_win', v_c.points_win, 'points_draw', v_c.points_draw, 'rules_confirmed', v_c.rules_confirmed, 'status', v_c.status, 'organization_id', v_c.organization_id, 'org_name', (select name from organizations where id = v_c.organization_id)),
     'can_manage', v_mgr,
     'categories', coalesce((select jsonb_agg(jsonb_build_object('id', cc.id, 'age_group', ag.code, 'max_age', ag.max_age, 'format', cc.format,
-        'max_teams', cc.max_teams, 'min_players', cc.min_players, 'fee_amount', cc.fee_amount,
+        'cutoff_date', cc.cutoff_date, 'max_teams', cc.max_teams, 'min_players', cc.min_players, 'fee_amount', cc.fee_amount,
         'approved', (select count(*) from competition_registrations r where r.category_id = cc.id and r.status = 'approved')) order by ag.sort_order)
       from competition_categories cc join age_groups ag on ag.id = cc.age_group_id where cc.competition_id = _id), '[]'::jsonb),
     'registrations', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'category_id', r.category_id, 'age_group', ag.code, 'team_id', r.team_id,
         'team_name', t.name, 'org_name', o.name, 'status', r.status, 'eligibility_ok', r.eligibility_ok, 'decision_note', r.decision_note,
-        'mine', is_org_admin(r.organization_id), 'created_at', r.created_at, 'roster', r.roster_snapshot) order by r.created_at desc)
+        'mine', is_org_admin(r.organization_id), 'created_at', r.created_at, 'roster', public._redact_competition_roster(r.roster_snapshot)) order by r.created_at desc)
       from competition_registrations r join competition_categories cc on cc.id = r.category_id join age_groups ag on ag.id = cc.age_group_id
         join teams t on t.id = r.team_id join organizations o on o.id = r.organization_id
       where r.competition_id = _id and (v_mgr or is_org_admin(r.organization_id))), '[]'::jsonb),
@@ -530,8 +546,8 @@ begin
           count(m.id) filter (where (m.home_registration_id = r.id and m.home_score < m.away_score) or (m.away_registration_id = r.id and m.away_score < m.home_score))::int as loss,
           coalesce(sum(case when m.home_registration_id = r.id then m.home_score else m.away_score end), 0)::int as gf,
           coalesce(sum(case when m.home_registration_id = r.id then m.away_score else m.home_score end), 0)::int as ga,
-          (3 * count(m.id) filter (where (m.home_registration_id = r.id and m.home_score > m.away_score) or (m.away_registration_id = r.id and m.away_score > m.home_score))
-            + count(m.id) filter (where m.home_score = m.away_score))::int as pts
+          (v_c.points_win * count(m.id) filter (where (m.home_registration_id = r.id and m.home_score > m.away_score) or (m.away_registration_id = r.id and m.away_score > m.home_score))
+            + v_c.points_draw * count(m.id) filter (where m.home_score = m.away_score))::int as pts
         from competition_registrations r join teams t on t.id = r.team_id
           join competition_categories cc on cc.id = r.category_id and cc.format = 'liga'
           left join matches m on m.status = 'validated' and (m.home_registration_id = r.id or m.away_registration_id = r.id)
@@ -578,7 +594,7 @@ begin
   select * into v_r from competition_registrations where id = _id for update;
   if v_r.id is null or not is_org_admin(v_r.organization_id) then raise exception 'Pendaftaran tidak ditemukan.' using errcode = '42501'; end if;
   if v_r.status not in ('submitted','needs_correction') then raise exception 'Roster pendaftaran ini sudah dikunci.'; end if;
-  select * into v_cat from competition_categories where id = v_r.category_id;
+  select * into v_cat from competition_categories where id = v_r.category_id for update;
   v_snap := _eligibility_snapshot(v_r.team_id, v_r.category_id);
   v_ok := jsonb_array_length(v_snap) >= v_cat.min_players
     and not exists (select 1 from jsonb_array_elements(v_snap) e where not (e ->> 'eligible')::boolean);
@@ -615,9 +631,10 @@ begin
   if v_r.status not in ('submitted','needs_correction') then raise exception 'Pendaftaran ini sudah diputuskan.'; end if;
   if _action not in ('approve','needs_correction','reject') then raise exception 'Keputusan tidak valid.'; end if;
   if _action <> 'approve' and coalesce(trim(_note), '') = '' then raise exception 'Tuliskan alasan keputusan.'; end if;
-  select * into v_cat from competition_categories where id = v_r.category_id;
+  select * into v_cat from competition_categories where id = v_r.category_id for update;
   select name into v_team from teams where id = v_r.team_id;
   if _action = 'approve' then
+    if exists (select 1 from jsonb_array_elements(v_r.roster_snapshot) e where not public._competition_player_active((e->>'player_person_id')::uuid)) then raise exception 'Persetujuan atau hubungan wali berubah. Minta tim memperbarui roster.'; end if;
     if not v_r.eligibility_ok then raise exception 'Roster belum memenuhi kelayakan. Minta tim memperbaiki lalu memperbarui roster.'; end if;
     if (select count(*) from competition_registrations where category_id = v_r.category_id and status = 'approved') >= v_cat.max_teams then
       raise exception 'Kuota tim kategori ini sudah penuh.';
@@ -695,6 +712,8 @@ begin
   v_mgr := is_org_admin(v_c.organization_id);
   if not v_mgr and not _match_official(_id) then raise exception 'Hanya penyelenggara atau perangkat yang ditugaskan.' using errcode = '42501'; end if;
   if _action = 'start' and v_m.status = 'scheduled' then
+    if v_c.status not in ('registration_closed','ongoing') then raise exception 'Event tidak sedang aktif.'; end if;
+    if exists (select 1 from competition_registrations r, jsonb_array_elements(r.roster_snapshot) e where r.id in (v_m.home_registration_id,v_m.away_registration_id) and not public._competition_player_active((e->>'player_person_id')::uuid)) then raise exception 'Persetujuan atau hubungan wali pemain berubah. Hubungi penyelenggara.'; end if;
     v_new := 'live'; update matches set status = 'live', started_at = now(), updated_at = now() where id = _id;
     if v_c.status = 'registration_closed' then update competitions set status = 'ongoing', updated_at = now() where id = v_c.id; end if;
   elsif _action = 'finish' and v_m.status = 'live' then
@@ -782,6 +801,8 @@ begin
   update matches set home_score = _home_score, away_score = _away_score, change_note = trim(_reason), updated_at = now() where id = _id;
   perform _audit('pertandingan.hasil_dikoreksi', 'match', _id, v_c.organization_id, null,
     jsonb_build_object('sebelumnya', v_m.home_score || '-' || v_m.away_score, 'menjadi', _home_score || '-' || _away_score, 'alasan', trim(_reason)));
+  perform _notify_team((select team_id from competition_registrations where id=v_m.home_registration_id),'hasil','Koreksi hasil pertandingan',trim(_reason),'/pertandingan/'||_id);
+  perform _notify_team((select team_id from competition_registrations where id=v_m.away_registration_id),'hasil','Koreksi hasil pertandingan',trim(_reason),'/pertandingan/'||_id);
 end $$;
 
 -- ---------- officials ----------
@@ -795,6 +816,7 @@ begin
   if v_m.status not in ('scheduled','postponed') then raise exception 'Penugasan hanya untuk pertandingan yang belum dimulai.'; end if;
   if _role not in ('wasit','asisten_wasit','pengawas') then raise exception 'Peran perangkat tidak valid.'; end if;
   select * into v_p from persons where lower(email) = lower(trim(_email)) and account_id is not null and not is_minor limit 1;
+  perform 1 from persons where id=v_p.id for update;
   if v_p.id is null then raise exception 'Email belum terdaftar sebagai akun dewasa SFE. Minta perangkat membuat akun terlebih dahulu.'; end if;
   if exists (select 1 from match_officials where match_id = _match and person_id = v_p.id and status in ('assigned','accepted')) then raise exception 'Orang ini sudah ditugaskan pada pertandingan ini.'; end if;
   if exists (select 1 from match_officials o join matches m on m.id = o.match_id where o.person_id = v_p.id and o.status in ('assigned','accepted')
@@ -925,8 +947,8 @@ begin
         'author', (select full_name from persons where id = r.submitted_by_person), 'updated_at', r.updated_at) from match_reports r where r.match_id = _id) else null end,
     'report_status', (select status from match_reports where match_id = _id),
     'lineups', case when v_mgr or v_off or v_team then jsonb_build_object(
-        'home', (select coalesce(jsonb_agg(jsonb_build_object('jersey_number', e -> 'jersey_number', 'full_name', e -> 'full_name')), '[]'::jsonb) from jsonb_array_elements(v_h.roster_snapshot) e),
-        'away', (select coalesce(jsonb_agg(jsonb_build_object('jersey_number', e -> 'jersey_number', 'full_name', e -> 'full_name')), '[]'::jsonb) from jsonb_array_elements(v_a.roster_snapshot) e))
+        'home', (select coalesce(jsonb_agg(jsonb_build_object('jersey_number', e -> 'jersey_number', 'full_name', e -> 'full_name')), '[]'::jsonb) from jsonb_array_elements(public._redact_competition_roster(v_h.roster_snapshot)) e),
+        'away', (select coalesce(jsonb_agg(jsonb_build_object('jersey_number', e -> 'jersey_number', 'full_name', e -> 'full_name')), '[]'::jsonb) from jsonb_array_elements(public._redact_competition_roster(v_a.roster_snapshot)) e))
       else null end,
     'venues', case when v_mgr then coalesce((select jsonb_agg(jsonb_build_object('id', v.id, 'name', v.name) order by v.name) from venues v where v.organization_id = v_c.organization_id), '[]'::jsonb) else '[]'::jsonb end);
 end $$;
@@ -1170,6 +1192,7 @@ begin
   select * into v_a from scouting_access where id = _access;
   select * into v_r from scouting_requests where id = v_a.request_id;
   if v_a.id is null or v_r.scout_person_id <> v_me or not has_platform_role('SCT') then raise exception 'Akses tidak ditemukan.' using errcode = '42501'; end if;
+  if not exists (select 1 from guardian_relationships where player_person_id=v_a.player_person_id and status='verified') then raise exception 'Kewenangan wali tidak lagi aktif.'; end if;
   if v_a.status <> 'granted' or v_a.expires_at <= now() then raise exception 'Akses belum disetujui atau sudah kedaluwarsa.'; end if;
   if not exists (select 1 from consent_records where player_person_id = v_a.player_person_id and purpose_code = 'scouting' and status = 'granted') then
     raise exception 'Wali telah menarik persetujuan scouting.';

@@ -419,3 +419,97 @@ export const reportsQuery = queryOptions({
         .limit(50),
     ),
 });
+
+// Operational modules. Projections are caller-scoped in Lovable Cloud.
+export interface CompetitionSummary {
+  id: string; name: string; regency: string; location: string | null; start_date: string; end_date: string;
+  status: string; org_name: string; mine: boolean; categories: string[]; teams: number; my_registrations: number;
+}
+export interface CompetitionList { organizer_orgs: { id: string; name: string }[]; items: CompetitionSummary[] }
+export interface Category {
+  id: string; age_group: string; max_age: number; format: string; max_teams: number; min_players: number;
+  fee_amount: number; approved: number; cutoff_date: string;
+}
+export interface SnapshotPlayer {
+  player_person_id?: string; full_name: string | null; football_id: string | null; birth_year: number | null;
+  jersey_number: number | null; age_ok: boolean; guardian_ok: boolean; consent_ok: boolean; eligible: boolean;
+}
+export interface MatchSummary {
+  id: string; category_id: string; round_label: string; scheduled_at: string; venue_name: string | null; status: string;
+  home_name: string; away_name: string; home_score: number; away_score: number;
+}
+export interface CompetitionDetail {
+  competition: { id: string; name: string; regency: string; location: string | null; start_date: string; end_date: string;
+    description: string | null; regulation_text: string | null; regulation_version: number; status: string;
+    organization_id: string; org_name: string; points_win: number; points_draw: number; rules_confirmed: boolean };
+  can_manage: boolean; categories: Category[];
+  registrations: { id: string; category_id: string; team_id: string; age_group: string; team_name: string; org_name: string;
+    status: string; eligibility_ok: boolean; decision_note: string | null; mine: boolean; created_at: string; roster: SnapshotPlayer[] }[];
+  teams: { registration_id: string; category_id: string; team_name: string; org_name: string }[];
+  my_teams: { team_id: string; team_name: string; age_group: string; org_name: string }[];
+  matches: MatchSummary[];
+  standings: { category_id: string; registration_id: string; team_name: string; played: number; win: number; draw: number; loss: number; gf: number; ga: number; pts: number }[];
+  venues: { id: string; name: string; address: string | null; regency: string | null }[];
+}
+export interface MatchDetail {
+  match: { id: string; competition_id: string; competition: string; round_label: string; scheduled_at: string; status: string;
+    home_score: number; away_score: number; change_note: string | null; venue_id: string | null; venue_name: string | null;
+    venue_address: string | null; home_name: string; away_name: string; age_group: string };
+  can_manage: boolean; can_record: boolean;
+  events: { id: string; side: string; kind: string; minute: number | null; jersey_number: number | null; note: string | null; voided: boolean; void_reason: string | null }[];
+  officials: { id: string; name: string; role: string; status: string; mine: boolean }[];
+  report: { status: string; summary: string; incidents: string | null; review_note: string | null; author: string; updated_at: string } | null;
+  report_status: string | null; lineups: { home: { jersey_number: number | null; full_name: string | null }[]; away: { jersey_number: number | null; full_name: string | null }[] } | null;
+  venues: { id: string; name: string }[];
+}
+export interface Schedule {
+  matches: (Omit<MatchSummary, 'scheduled_at' | 'category_id'> & { at: string; competition: string })[];
+  trainings: { id: string; at: string; status: string; title: string; team_name: string; location: string | null; can_open: boolean }[];
+}
+export interface OfficialOverview {
+  assignments: { id: string; match_id: string; role: string; status: string; scheduled_at: string; match_status: string;
+    competition: string; home_name: string; away_name: string; venue_name: string | null; report_status: string | null }[];
+  managed: { match_id: string; scheduled_at: string; match_status: string; competition: string; home_name: string; away_name: string;
+    report_status: string | null; officials: { id: string; name: string; role: string; status: string }[] }[];
+}
+export interface TrainingOverview {
+  teams: { team_id: string; team_name: string; org_name: string }[];
+  sessions: { id: string; team_name: string; title: string; scheduled_at: string; location: string | null; focus: string | null; status: string; present: number; recorded: number }[];
+  children: { id: string; child_name: string; team_name: string; title: string; scheduled_at: string; location: string | null; status: string; notes: string | null; attendance: string | null }[];
+}
+export interface TrainingDetail {
+  session: { id: string; team_id: string; team_name: string; title: string; scheduled_at: string; location: string | null; focus: string | null; notes: string | null; status: string };
+  roster: { player_person_id: string; full_name: string; jersey_number: number | null; consent: boolean; attendance: string | null }[];
+}
+export interface DevelopmentNote { id: string; created_at: string; observation: string; focus: string | null; author: string; team_name?: string }
+export interface DevelopmentOverview {
+  players: { player_person_id: string; full_name: string; team_id: string; team_name: string; consent: boolean; notes: DevelopmentNote[] }[];
+  children: { player_person_id: string; full_name: string; consent: boolean; notes: DevelopmentNote[]; attendance: Record<string, number> }[];
+}
+export interface ScoutAccess { id: string; status: string; expires_at: string | null; player_name?: string }
+export interface ScoutRequest { id: string; org_name: string; purpose: string; valid_days: number; status: string; review_note: string | null; created_at: string; accesses: ScoutAccess[] }
+export interface ScoutingOverview {
+  is_scout: boolean; organizations: { id: string; name: string; regency: string }[]; my_requests: ScoutRequest[];
+  incoming: (ScoutRequest & { scout_name: string; scout_email: string; candidates: { player_person_id: string; full_name: string }[] })[];
+  guardian: { id: string; child_name: string; scout_name: string; org_name: string; purpose: string; valid_days: number; status: string; expires_at: string | null }[];
+}
+export interface ScoutProfile { football_id: string; birth_year: number; position: string | null; dominant_foot: string | null; org_name: string; teams: string[]; expires_at: string }
+export interface AnalyticsOverview {
+  totals: Record<string, number>; orgs_by_regency: { label: string; n: number }[]; orgs_by_type: { label: string; n: number }[];
+  teams_by_age: { label: string; n: number }[]; players_by_regency: { label: string; n: number | null }[];
+  players_by_birth_year: { label: string; n: number | null }[]; competitions_by_status: { label: string; n: number }[];
+}
+export interface Invoice { id: string; number: string; description: string; amount: number; status: string; due_date: string; paid_at: string | null;
+  payment_method: string | null; payment_reference: string | null; status_note: string | null; party: string }
+export interface BillingOverview { issued: Invoice[]; payable: Invoice[]; summary: { count: number; issued_total: number; paid_total: number; outstanding: number; overdue: number } | null }
+export const competitionsQuery = queryOptions({ queryKey: ['competitions'], queryFn: () => rpc<CompetitionList>('competitions_list') });
+export const competitionQuery = (id: string) => queryOptions({ queryKey: ['competition', id], queryFn: () => rpc<CompetitionDetail>('competition_detail', { _id: id }) });
+export const matchQuery = (id: string) => queryOptions({ queryKey: ['match', id], queryFn: () => rpc<MatchDetail>('match_detail', { _id: id }) });
+export const scheduleQuery = queryOptions({ queryKey: ['schedule'], queryFn: () => rpc<Schedule>('my_schedule') });
+export const officialsQuery = queryOptions({ queryKey: ['officials'], queryFn: () => rpc<OfficialOverview>('my_officiating') });
+export const trainingQuery = queryOptions({ queryKey: ['training'], queryFn: () => rpc<TrainingOverview>('training_overview') });
+export const trainingDetailQuery = (id: string) => queryOptions({ queryKey: ['training-detail', id], queryFn: () => rpc<TrainingDetail>('training_detail', { _id: id }) });
+export const developmentQuery = queryOptions({ queryKey: ['development'], queryFn: () => rpc<DevelopmentOverview>('development_overview') });
+export const scoutingQuery = queryOptions({ queryKey: ['scouting'], queryFn: () => rpc<ScoutingOverview>('scouting_overview') });
+export const associationQuery = queryOptions({ queryKey: ['association'], queryFn: () => rpc<AnalyticsOverview>('association_analytics') });
+export const billingQuery = queryOptions({ queryKey: ['billing'], queryFn: () => rpc<BillingOverview>('billing_overview') });

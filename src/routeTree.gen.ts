@@ -22,10 +22,13 @@ import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedVerifikasiRouteImport } from './routes/_authenticated/verifikasi'
 import { Route as AuthenticatedAnakIndexRouteImport } from './routes/_authenticated/anak.index'
 import { Route as AuthenticatedAnakIdRouteImport } from './routes/_authenticated/anak.$id'
+import { Route as AuthenticatedKompetisiIdRouteImport } from './routes/_authenticated/kompetisi.$id'
+import { Route as AuthenticatedLatihanIdRouteImport } from './routes/_authenticated/latihan.$id'
 import { Route as AuthenticatedModulIndexRouteImport } from './routes/_authenticated/modul.index'
 import { Route as AuthenticatedModulSlugRouteImport } from './routes/_authenticated/modul.$slug'
 import { Route as AuthenticatedOrganisasiIndexRouteImport } from './routes/_authenticated/organisasi.index'
 import { Route as AuthenticatedOrganisasiIdRouteImport } from './routes/_authenticated/organisasi.$id'
+import { Route as AuthenticatedPertandinganIdRouteImport } from './routes/_authenticated/pertandingan.$id'
 import { Route as AuthenticatedTimIdRouteImport } from './routes/_authenticated/tim.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -92,6 +95,17 @@ const AuthenticatedAnakIdRoute = AuthenticatedAnakIdRouteImport.update({
   path: '/anak/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedKompetisiIdRoute =
+  AuthenticatedKompetisiIdRouteImport.update({
+    id: '/kompetisi/$id',
+    path: '/kompetisi/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLatihanIdRoute = AuthenticatedLatihanIdRouteImport.update({
+  id: '/latihan/$id',
+  path: '/latihan/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedModulIndexRoute = AuthenticatedModulIndexRouteImport.update({
   id: '/modul/',
   path: '/modul/',
@@ -114,6 +128,12 @@ const AuthenticatedOrganisasiIdRoute =
     path: '/organisasi/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPertandinganIdRoute =
+  AuthenticatedPertandinganIdRouteImport.update({
+    id: '/pertandingan/$id',
+    path: '/pertandingan/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTimIdRoute = AuthenticatedTimIdRouteImport.update({
   id: '/tim/$id',
   path: '/tim/$id',
@@ -132,8 +152,11 @@ export interface FileRoutesByFullPath {
   '/profil': typeof AuthenticatedProfilRoute
   '/verifikasi': typeof AuthenticatedVerifikasiRoute
   '/anak/$id': typeof AuthenticatedAnakIdRoute
+  '/kompetisi/$id': typeof AuthenticatedKompetisiIdRoute
+  '/latihan/$id': typeof AuthenticatedLatihanIdRoute
   '/modul/$slug': typeof AuthenticatedModulSlugRoute
   '/organisasi/$id': typeof AuthenticatedOrganisasiIdRoute
+  '/pertandingan/$id': typeof AuthenticatedPertandinganIdRoute
   '/tim/$id': typeof AuthenticatedTimIdRoute
   '/anak/': typeof AuthenticatedAnakIndexRoute
   '/modul/': typeof AuthenticatedModulIndexRoute
@@ -151,8 +174,11 @@ export interface FileRoutesByTo {
   '/profil': typeof AuthenticatedProfilRoute
   '/verifikasi': typeof AuthenticatedVerifikasiRoute
   '/anak/$id': typeof AuthenticatedAnakIdRoute
+  '/kompetisi/$id': typeof AuthenticatedKompetisiIdRoute
+  '/latihan/$id': typeof AuthenticatedLatihanIdRoute
   '/modul/$slug': typeof AuthenticatedModulSlugRoute
   '/organisasi/$id': typeof AuthenticatedOrganisasiIdRoute
+  '/pertandingan/$id': typeof AuthenticatedPertandinganIdRoute
   '/tim/$id': typeof AuthenticatedTimIdRoute
   '/anak': typeof AuthenticatedAnakIndexRoute
   '/modul': typeof AuthenticatedModulIndexRoute
@@ -172,8 +198,11 @@ export interface FileRoutesById {
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/verifikasi': typeof AuthenticatedVerifikasiRoute
   '/_authenticated/anak/$id': typeof AuthenticatedAnakIdRoute
+  '/_authenticated/kompetisi/$id': typeof AuthenticatedKompetisiIdRoute
+  '/_authenticated/latihan/$id': typeof AuthenticatedLatihanIdRoute
   '/_authenticated/modul/$slug': typeof AuthenticatedModulSlugRoute
   '/_authenticated/organisasi/$id': typeof AuthenticatedOrganisasiIdRoute
+  '/_authenticated/pertandingan/$id': typeof AuthenticatedPertandinganIdRoute
   '/_authenticated/tim/$id': typeof AuthenticatedTimIdRoute
   '/_authenticated/anak/': typeof AuthenticatedAnakIndexRoute
   '/_authenticated/modul/': typeof AuthenticatedModulIndexRoute
@@ -193,8 +222,11 @@ export interface FileRouteTypes {
     | '/profil'
     | '/verifikasi'
     | '/anak/$id'
+    | '/kompetisi/$id'
+    | '/latihan/$id'
     | '/modul/$slug'
     | '/organisasi/$id'
+    | '/pertandingan/$id'
     | '/tim/$id'
     | '/anak/'
     | '/modul/'
@@ -212,8 +244,11 @@ export interface FileRouteTypes {
     | '/profil'
     | '/verifikasi'
     | '/anak/$id'
+    | '/kompetisi/$id'
+    | '/latihan/$id'
     | '/modul/$slug'
     | '/organisasi/$id'
+    | '/pertandingan/$id'
     | '/tim/$id'
     | '/anak'
     | '/modul'
@@ -232,8 +267,11 @@ export interface FileRouteTypes {
     | '/_authenticated/profil'
     | '/_authenticated/verifikasi'
     | '/_authenticated/anak/$id'
+    | '/_authenticated/kompetisi/$id'
+    | '/_authenticated/latihan/$id'
     | '/_authenticated/modul/$slug'
     | '/_authenticated/organisasi/$id'
+    | '/_authenticated/pertandingan/$id'
     | '/_authenticated/tim/$id'
     | '/_authenticated/anak/'
     | '/_authenticated/modul/'
@@ -340,6 +378,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnakIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/kompetisi/$id': {
+      id: '/_authenticated/kompetisi/$id'
+      path: '/kompetisi/$id'
+      fullPath: '/kompetisi/$id'
+      preLoaderRoute: typeof AuthenticatedKompetisiIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/latihan/$id': {
+      id: '/_authenticated/latihan/$id'
+      path: '/latihan/$id'
+      fullPath: '/latihan/$id'
+      preLoaderRoute: typeof AuthenticatedLatihanIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/modul/': {
       id: '/_authenticated/modul/'
       path: '/modul'
@@ -368,6 +420,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOrganisasiIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pertandingan/$id': {
+      id: '/_authenticated/pertandingan/$id'
+      path: '/pertandingan/$id'
+      fullPath: '/pertandingan/$id'
+      preLoaderRoute: typeof AuthenticatedPertandinganIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tim/$id': {
       id: '/_authenticated/tim/$id'
       path: '/tim/$id'
@@ -387,8 +446,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
   AuthenticatedVerifikasiRoute: typeof AuthenticatedVerifikasiRoute
   AuthenticatedAnakIdRoute: typeof AuthenticatedAnakIdRoute
+  AuthenticatedKompetisiIdRoute: typeof AuthenticatedKompetisiIdRoute
+  AuthenticatedLatihanIdRoute: typeof AuthenticatedLatihanIdRoute
   AuthenticatedModulSlugRoute: typeof AuthenticatedModulSlugRoute
   AuthenticatedOrganisasiIdRoute: typeof AuthenticatedOrganisasiIdRoute
+  AuthenticatedPertandinganIdRoute: typeof AuthenticatedPertandinganIdRoute
   AuthenticatedTimIdRoute: typeof AuthenticatedTimIdRoute
   AuthenticatedAnakIndexRoute: typeof AuthenticatedAnakIndexRoute
   AuthenticatedModulIndexRoute: typeof AuthenticatedModulIndexRoute
@@ -404,8 +466,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfilRoute: AuthenticatedProfilRoute,
   AuthenticatedVerifikasiRoute: AuthenticatedVerifikasiRoute,
   AuthenticatedAnakIdRoute: AuthenticatedAnakIdRoute,
+  AuthenticatedKompetisiIdRoute: AuthenticatedKompetisiIdRoute,
+  AuthenticatedLatihanIdRoute: AuthenticatedLatihanIdRoute,
   AuthenticatedModulSlugRoute: AuthenticatedModulSlugRoute,
   AuthenticatedOrganisasiIdRoute: AuthenticatedOrganisasiIdRoute,
+  AuthenticatedPertandinganIdRoute: AuthenticatedPertandinganIdRoute,
   AuthenticatedTimIdRoute: AuthenticatedTimIdRoute,
   AuthenticatedAnakIndexRoute: AuthenticatedAnakIndexRoute,
   AuthenticatedModulIndexRoute: AuthenticatedModulIndexRoute,

@@ -50,7 +50,10 @@ export function RpcForm({
     for (const f of fields) {
       const val = String(data.get(f.name) ?? "").trim();
       args[f.name] =
-        f.type === "number" ? (val ? Number(val) : null) : f.type === "date" ? val || null : val;
+        f.type === "number" ? (val ? Number(val) : null)
+          : f.type === "boolean" ? val === "true"
+          : f.type === "uuid" || f.type === "date" ? val || null
+          : f.type === "datetime-local" ? (val ? `${val}:00+08:00` : null) : val;
     }
     m.mutate(args);
   }

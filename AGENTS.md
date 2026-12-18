@@ -32,5 +32,5 @@ use the editor.
 ## SFE architecture
 - Keep the responsive web/PWA on TanStack Start, with authenticated application pages under the existing pathless layout; native mobile is outside product scope.
 - Foundation workflows use Lovable Cloud PostgreSQL RPC functions and caller-scoped reads with RLS; roles are separate assignments, never editable person fields.
-- Keep domain UI and shared forms under src/components/sfe, query projections under src/lib/sfe-data.ts, and explicitly fictional module catalog under src/lib/sfe-modules.ts; demo actions never write live operational rows.
+- Keep domain UI and shared forms under src/components/sfe, query projections under src/lib/sfe-data.ts, and module navigation catalog under src/lib/sfe-modules.ts; operational modules use caller-checked PostgreSQL RPC projections and writes, never client-side role authorization alone.
 - Child identifiers and private documents must never enter public projections or service-worker caches; document access uses audited short-lived signed links.

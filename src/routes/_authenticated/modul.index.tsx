@@ -12,10 +12,9 @@ function Modules() {
     <div className="space-y-5">
       <PageHeader title="Semua modul" subtitle="Aktivitas sepakbola dalam satu ekosistem." />
       <div className="rounded-xl border border-info/20 bg-info-soft p-4 text-sm text-info">
-        <p className="font-bold">12 modul UI-first · Data contoh</p>
+        <p className="font-bold">12 modul operasional · Data nyata</p>
         <p className="mt-1">
-          Layar berikut belum menyimpan aktivitas operasional nyata. Foundation pada menu Anak,
-          Organisasi, Pelatih, dan Akun memakai data nyata.
+          Aktivitas disimpan sesuai organisasi, peran, penugasan, dan persetujuan wali. Mulai dari event, pendaftaran, jadwal, pertandingan, atau latihan.
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -37,7 +36,7 @@ function Modules() {
             <h2 className="mt-5 font-bold">{m.title}</h2>
             <p className="mt-2 min-h-10 text-sm text-muted-foreground">{m.description}</p>
             <div className="mt-5 flex items-center justify-between">
-              <Pill tone="info">Data contoh</Pill>
+              <Pill tone="info">Data nyata</Pill>
               <ArrowUpRight className="size-4 text-primary" />
             </div>
           </Link>

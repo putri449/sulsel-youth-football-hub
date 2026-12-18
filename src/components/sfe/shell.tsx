@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { meQuery, workspacesOf, type Me, type Workspace } from "@/lib/sfe";
+import { meQuery, workspacesOf, defaultWorkspaceKey, type Me, type Workspace } from "@/lib/sfe";
 import { cn } from "@/lib/utils";
 import { selectCls } from "./ui";
 
@@ -178,10 +178,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const workspaces = useMemo(() => workspacesOf(me), [me]);
-  const [key, setKey] = useState<string>("wali");
+  const [key, setKey] = useState<string>(() => defaultWorkspaceKey(me));
   useEffect(() => {
-    setKey(window.localStorage.getItem(STORE_KEY) ?? "wali");
-  }, []);
+    setKey(defaultWorkspaceKey(me, window.localStorage.getItem(`${STORE_KEY}.${me.person.id}`)));
+  }, [me]);
   const workspace = workspaces.find((w) => w.key === key) ?? workspaces[0]!;
   const nav = navFor(workspace);
 
@@ -190,7 +190,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     workspaces,
     workspace,
     setWorkspace: (k) => {
-      window.localStorage.setItem(STORE_KEY, k);
+      window.localStorage.setItem(`${STORE_KEY}.${me.person.id}`, k);
       setKey(k);
       void navigate({ to: "/beranda" });
     },
