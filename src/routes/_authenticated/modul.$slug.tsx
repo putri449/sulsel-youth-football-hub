@@ -1,5 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { MODULES } from "@/lib/sfe-modules";
+import { modulesForWorkspace } from "@/lib/sfe-modules";
+import { defaultWorkspaceKey, meQuery, workspacesOf } from "@/lib/sfe";
 import {
   pageHead,
   competitionsPageQuery,
@@ -31,8 +33,21 @@ export const Route = createFileRoute("/_authenticated/modul/$slug")({
       : {}),
   }),
   loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
-  beforeLoad: ({ params }) => {
+  beforeLoad: async ({ context, params }) => {
     if (!MODULES.some((m) => m.slug === params.slug)) throw notFound();
+    const me = await context.queryClient.ensureQueryData(meQuery);
+    const workspaces = workspacesOf(me);
+    const saved =
+      typeof window === "undefined"
+        ? null
+        : window.localStorage.getItem(`sfe.workspace.${me.person.id}`);
+    const workspace =
+      workspaces.find((candidate) => candidate.key === saved) ??
+      workspaces.find((candidate) => candidate.key === defaultWorkspaceKey(me)) ??
+      workspaces[0]!;
+    if (!modulesForWorkspace(me, workspace).some((module) => module.slug === params.slug)) {
+      throw notFound();
+    }
   },
   loader: async ({ context, params, deps }) => {
     switch (params.slug) {

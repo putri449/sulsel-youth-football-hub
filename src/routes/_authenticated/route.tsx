@@ -11,12 +11,22 @@ export const Route = createFileRoute("/_authenticated")({
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
     try {
-      const me = await rpc<{ person: { birth_date: string | null } }>("bootstrap_me");
-      if (!me.person.birth_date) {
+      const me = await rpc<{ person: { birth_date: string | null; registration_status: string } }>(
+        "bootstrap_me",
+      );
+      if (me.person.registration_status === "pending_email") {
+        await supabase.auth.signOut({ scope: "local" });
+        throw redirect({ to: "/auth", search: { mode: "konfirmasi" } });
+      }
+      if (me.person.registration_status !== "active" || !me.person.birth_date) {
         throw redirect({ to: "/auth", search: { mode: "lengkapi" } });
       }
     } catch (error) {
       if (error instanceof Response) throw error;
+      if (error instanceof Error && error.message.includes("Akun ditangguhkan")) {
+        await supabase.auth.signOut({ scope: "global" });
+        throw redirect({ to: "/auth" });
+      }
       throw redirect({ to: "/auth", search: { mode: "lengkapi" } });
     }
   },

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { heldRoles, workspacesOf, type Me } from "@/lib/sfe";
+import { modulesForWorkspace } from "@/lib/sfe-modules";
 const me = (overrides: Partial<Me> = {}): Me => ({
   person: {
     id: "person",
+    registration_status: "active",
     full_name: "Wali",
     email: null,
     phone: null,
@@ -12,6 +14,7 @@ const me = (overrides: Partial<Me> = {}): Me => ({
   platform_roles: [],
   memberships: [],
   team_assignments: [],
+  official_assignments_count: 0,
   children_count: 0,
   pending_invitations: 0,
   unread_notifications: 0,
@@ -53,6 +56,14 @@ describe("SFE multi-role account", () => {
       "platform",
     ]);
   });
+  it("routes association reviewers to association workspace and does not create an empty support workspace", () => {
+    expect(
+      workspacesOf(me({ platform_roles: ["AST"] })).map((workspace) => workspace.key),
+    ).toContain("association");
+    expect(workspacesOf(me({ platform_roles: ["SUP"] })).map((workspace) => workspace.key)).toEqual(
+      ["wali"],
+    );
+  });
   it("retains multiple membership roles without duplicating an organization workspace", () => {
     const member = { organization_id: "o", org_name: "EO", org_type: "eo", org_status: "verified" };
     const account = me({
@@ -63,5 +74,46 @@ describe("SFE multi-role account", () => {
     });
     expect(heldRoles(account)).toEqual(["USER", "OWN", "EOA", "OADM"]);
     expect(workspacesOf(account).filter((w) => w.kind === "org")).toHaveLength(1);
+  });
+
+  it("shows only guardian modules in the guardian workspace", () => {
+    const account = me({ children_count: 1 });
+    const workspace = workspacesOf(account)[0]!;
+    const visible = modulesForWorkspace(account, workspace).map((module) => module.slug);
+
+    expect(visible).toContain("jadwal");
+    expect(visible).toContain("perkembangan");
+    expect(visible).not.toContain("billing");
+    expect(visible).not.toContain("wasit");
+  });
+
+  it("limits finance and association modules to their granted platform roles", () => {
+    const finance = me({ platform_roles: ["FIN"] });
+    const financeWorkspace = workspacesOf(finance).find(
+      (workspace) => workspace.kind === "platform",
+    )!;
+    const financeModules = modulesForWorkspace(finance, financeWorkspace).map(
+      (module) => module.slug,
+    );
+    expect(financeModules).toContain("billing");
+    expect(financeModules).not.toContain("asosiasi");
+
+    const association = me({ platform_roles: ["AST"] });
+    const associationWorkspace = workspacesOf(association).find(
+      (workspace) => workspace.kind === "association",
+    )!;
+    const associationModules = modulesForWorkspace(association, associationWorkspace).map(
+      (module) => module.slug,
+    );
+    expect(associationModules).toContain("asosiasi");
+    expect(associationModules).not.toContain("billing");
+  });
+
+  it("creates a match-official workspace only for active assignments", () => {
+    const account = me({ official_assignments_count: 1 });
+    const workspace = workspacesOf(account).find((item) => item.kind === "official")!;
+
+    expect(heldRoles(account)).toContain("REF");
+    expect(modulesForWorkspace(account, workspace).map((module) => module.slug)).toContain("wasit");
   });
 });

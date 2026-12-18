@@ -92,6 +92,27 @@
       "when": 1797581300000,
       "tag": "0013_account_registration_workflow",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797581400000,
+      "tag": "0014_auth_lifecycle_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797581500000,
+      "tag": "0015_auth_workflow_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797581600000,
+      "tag": "0016_match_official_workspace_count",
+      "breakpoints": true
     }
   ]
 }

@@ -10,12 +10,48 @@ import {
 import { useWorkspace } from "@/components/sfe/shell";
 import { PageHeader, Panel, Pill } from "@/components/sfe/ui";
 import { pageHead } from "@/lib/sfe-data";
+import { modulesForWorkspace } from "@/lib/sfe-modules";
 export const Route = createFileRoute("/_authenticated/beranda")({
   head: () => pageHead("Beranda"),
   component: Beranda,
 });
 function Beranda() {
   const { me, workspace } = useWorkspace();
+  const quickLinks = [
+    {
+      key: "guardian",
+      to: "/anak" as const,
+      title: "Anak & persetujuan",
+      text: "Buat profil, verifikasi wali, lalu ajukan ke SSB.",
+      icon: Users,
+    },
+    {
+      key: "organization",
+      to: "/organisasi" as const,
+      title: "Organisasi & tim",
+      text: "Ajukan organisasi, kelola anggota dan roster.",
+      icon: Building2,
+    },
+    {
+      key: "modules",
+      to: "/modul" as const,
+      title: "Modul workspace",
+      text: "Buka modul yang sesuai peran aktif Anda.",
+      icon: LayoutGrid,
+    },
+    {
+      key: "help",
+      to: "/bantuan" as const,
+      title: "Privasi & safeguarding",
+      text: "Pelajari perlindungan data dan laporkan masalah.",
+      icon: ShieldCheck,
+    },
+  ].filter(
+    (item) =>
+      (item.key !== "guardian" || workspace.kind === "wali") &&
+      (item.key !== "modules" || modulesForWorkspace(me, workspace).length > 0),
+  );
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -72,32 +108,7 @@ function Beranda() {
         description="Selesaikan Foundation sebelum mengelola aktivitas sepakbola."
       >
         <div className="grid gap-3 sm:grid-cols-2">
-          {[
-            {
-              to: "/anak" as const,
-              title: "Anak & persetujuan",
-              text: "Buat profil, verifikasi wali, lalu ajukan ke SSB.",
-              icon: Users,
-            },
-            {
-              to: "/organisasi" as const,
-              title: "Organisasi & tim",
-              text: "Ajukan organisasi, kelola anggota dan roster.",
-              icon: Building2,
-            },
-            {
-              to: "/modul" as const,
-              title: "Jelajahi semua modul",
-              text: "12 modul operasional menggunakan data nyata.",
-              icon: LayoutGrid,
-            },
-            {
-              to: "/bantuan" as const,
-              title: "Privasi & safeguarding",
-              text: "Pelajari perlindungan data dan laporkan masalah.",
-              icon: ShieldCheck,
-            },
-          ].map((item) => (
+          {quickLinks.map((item) => (
             <Link
               key={item.to}
               to={item.to}

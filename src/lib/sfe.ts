@@ -29,6 +29,7 @@ export function errMsg(e: unknown): string {
 export interface Me {
   person: {
     id: string;
+    registration_status: string;
     full_name: string;
     email: string | null;
     phone: string | null;
@@ -52,6 +53,7 @@ export interface Me {
     org_name: string;
     role: string;
   }[];
+  official_assignments_count: number;
   children_count: number;
   pending_invitations: number;
   unread_notifications: number;
@@ -59,7 +61,13 @@ export interface Me {
 
 export const meQuery = queryOptions({
   queryKey: ["me"],
-  queryFn: () => rpc<Me>("bootstrap_me"),
+  queryFn: async () => {
+    const [me, official_assignments_count] = await Promise.all([
+      rpc<Omit<Me, "official_assignments_count">>("bootstrap_me"),
+      rpc<number>("my_officiating_count"),
+    ]);
+    return { ...me, official_assignments_count };
+  },
   staleTime: 30_000,
 });
 
@@ -238,7 +246,8 @@ export function ageOf(birthDate: string | null | undefined): number | null {
 }
 
 // ---------- ruang kerja (peran aktif) ----------
-export type WorkspaceKind = "wali" | "org" | "pelatih" | "verifier" | "platform" | "scout";
+export type WorkspaceKind =
+  "wali" | "org" | "pelatih" | "official" | "verifier" | "association" | "platform" | "scout";
 export interface Workspace {
   key: string;
   kind: WorkspaceKind;
@@ -272,6 +281,14 @@ export function workspacesOf(me: Me): Workspace[] {
       hint: "Tim yang ditugaskan",
     });
   }
+  if (me.official_assignments_count > 0) {
+    list.push({
+      key: "official",
+      kind: "official",
+      label: "Perangkat pertandingan",
+      hint: "Penugasan dan laporan pertandingan",
+    });
+  }
   if (me.platform_roles.includes("VER")) {
     list.push({
       key: "verifier",
@@ -280,12 +297,20 @@ export function workspacesOf(me: Me): Workspace[] {
       hint: "Antrean verifikasi",
     });
   }
-  if (me.platform_roles.some((r) => r !== "VER" && r !== "SCT")) {
+  if (me.platform_roles.some((r) => ["PAD", "GOV", "AUD", "FIN"].includes(r))) {
     list.push({
       key: "platform",
       kind: "platform",
       label: "Operasional platform",
       hint: "Peran, privasi, audit",
+    });
+  }
+  if (me.platform_roles.some((r) => ["AST", "ASV"].includes(r))) {
+    list.push({
+      key: "association",
+      kind: "association",
+      label: "Asosiasi",
+      hint: "Analitik pembinaan agregat",
     });
   }
   if (me.platform_roles.includes("SCT"))
@@ -302,6 +327,7 @@ export function workspacesOf(me: Me): Workspace[] {
 export function heldRoles(me: Me): string[] {
   const s = new Set<string>(["USER"]);
   if (me.children_count > 0) s.add("PAR");
+  if (me.official_assignments_count > 0) s.add("REF");
   for (const m of me.memberships) {
     s.add(m.role);
     if (m.org_type === "eo" && (m.role === "OWN" || m.role === "OADM")) s.add("EOA");
@@ -314,8 +340,8 @@ export function heldRoles(me: Me): string[] {
 export function defaultWorkspaceKey(me: Me, saved?: string | null): string {
   const spaces = workspacesOf(me);
   if (saved && spaces.some((w) => w.key === saved)) return saved;
-  if (me.platform_roles.some((r) => ["PAD", "GOV", "AUD", "FIN", "AST", "ASV", "SUP"].includes(r)))
-    return "platform";
+  if (me.platform_roles.some((r) => ["PAD", "GOV", "AUD", "FIN"].includes(r))) return "platform";
+  if (me.platform_roles.some((r) => ["AST", "ASV"].includes(r))) return "association";
   if (me.platform_roles.includes("VER")) return "verifier";
   if (me.platform_roles.includes("SCT")) return "scout";
   if (me.children_count > 0) return "wali";

@@ -14,6 +14,7 @@ const account = (roles: string[], children = 0): Me => ({
   platform_roles: roles,
   memberships: [],
   team_assignments: [],
+  official_assignments_count: 0,
   children_count: children,
   pending_invitations: 0,
   unread_notifications: 0,
@@ -41,6 +42,27 @@ describe("authentication session cleanup", () => {
     expect(shell).toMatch(/localStorage\.removeItem/);
     expect(root).toMatch(/event === "SIGNED_OUT"/);
     expect(root).toMatch(/queryClient\.clear\(\)/);
+  });
+});
+
+describe("authentication lifecycle hardening", () => {
+  it("uses suspended-account guard and recovery-event-only readiness", () => {
+    const root = readFileSync("src/routes/_authenticated/route.tsx", "utf8");
+    const auth = readFileSync("src/routes/auth.tsx", "utf8");
+    const reset = readFileSync("src/routes/reset-password.tsx", "utf8");
+    const drizzle = readFileSync("drizzle/migrations/0014_auth_lifecycle_hardening.sql", "utf8");
+
+    expect(root).toMatch(/Akun ditangguhkan/);
+    expect(root).toMatch(/registration_status !== "active"/);
+    expect(root).toMatch(/mode: "konfirmasi"/);
+    expect(reset).toMatch(/PASSWORD_RECOVERY/);
+    expect(reset).toMatch(/getClaims/);
+    expect(reset).toMatch(/method\.method === "recovery"/);
+    expect(reset).not.toMatch(/window\.location\.hash/);
+    expect(reset).toMatch(/Minimal 12 karakter/);
+    expect(drizzle).toMatch(/old\.registration_status = 'suspended'/);
+    expect(auth).toMatch(/auth\.resend/);
+    expect(auth).toMatch(/_adult_declaration: adult/);
   });
 });
 

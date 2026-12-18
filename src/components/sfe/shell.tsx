@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery, workspacesOf, defaultWorkspaceKey, type Me, type Workspace } from "@/lib/sfe";
+import { modulesForWorkspace } from "@/lib/sfe-modules";
 import { cn } from "@/lib/utils";
 import { selectCls } from "./ui";
 import { OfflineBanner } from "./offline-banner";
@@ -41,11 +42,16 @@ export function useWorkspace(): Ctx {
 
 const STORE_KEY = "sfe.workspace";
 
-function navFor(ws: Workspace) {
+function navFor(ws: Workspace, me: Me) {
   const home = { label: "Beranda", icon: Home, link: linkOptions({ to: "/beranda" }) };
   const notif = { label: "Notifikasi", icon: Bell, link: linkOptions({ to: "/notifikasi" }) };
   const account = { label: "Akun", icon: UserRound, link: linkOptions({ to: "/profil" }) };
-  const modules = { label: "Semua modul", icon: LayoutGrid, link: linkOptions({ to: "/modul" }) };
+  const modulesItem = {
+    label: "Modul workspace",
+    icon: LayoutGrid,
+    link: linkOptions({ to: "/modul" }),
+  };
+  const availableModules = modulesForWorkspace(me, ws);
   const help = { label: "Bantuan & lapor", icon: LifeBuoy, link: linkOptions({ to: "/bantuan" }) };
   const orgs = { label: "Organisasi", icon: Building2, link: linkOptions({ to: "/organisasi" }) };
   const mod = (label: string, icon: LucideIcon, slug: string) => ({
@@ -78,6 +84,7 @@ function navFor(ws: Workspace) {
     | typeof verification
     | typeof platform
     | typeof orgDetail
+    | typeof modulesItem
     | ReturnType<typeof mod>;
   let main: Item[];
   let extra: Item[];
@@ -103,19 +110,46 @@ function navFor(ws: Workspace) {
       extra = [];
       break;
     case "platform":
-      main = [home, platform, mod("Analitik", ChartNoAxesColumn, "asosiasi")];
-      extra = [orgs, mod("Billing", ClipboardCheck, "billing")];
+      main = [home, platform];
+      extra = [
+        ...(availableModules.some((m) => m.slug === "asosiasi")
+          ? [mod("Analitik asosiasi", ChartNoAxesColumn, "asosiasi")]
+          : []),
+        ...(availableModules.some((m) => m.slug === "billing")
+          ? [mod("Billing", ClipboardCheck, "billing")]
+          : []),
+      ];
+      break;
+    case "association":
+      main = [home, mod("Dashboard asosiasi", Building2, "asosiasi")];
+      extra = [];
+      break;
+    case "official":
+      main = [home, mod("Jadwal", CalendarDays, "jadwal"), mod("Wasit", Flag, "wasit")];
+      extra = [
+        mod("Pertandingan", Activity, "pertandingan"),
+        mod("Laporan", ClipboardCheck, "laporan"),
+      ];
       break;
     default:
       main = [home, children, mod("Jadwal", CalendarDays, "jadwal")];
-      extra = [
-        orgs,
-        { label: "Profil pelatih", icon: GraduationCap, link: linkOptions({ to: "/pelatih" }) },
-      ];
+      extra = [orgs];
   }
   return {
-    mobile: [...main, notif, account],
-    desktop: [...main, notif, ...extra, modules, help, account],
+    mobile: [
+      ...main.slice(0, 2),
+      ...(availableModules.length ? [{ ...modulesItem, label: "Modul" }] : []),
+      notif,
+      account,
+    ],
+    desktop: [
+      ...main,
+      notif,
+      ...extra,
+      ...(availableModules.length ? [modulesItem] : []),
+      help,
+      account,
+    ],
   };
 }
 
@@ -188,7 +222,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     setKey(defaultWorkspaceKey(me, window.localStorage.getItem(`${STORE_KEY}.${me.person.id}`)));
   }, [me]);
   const workspace = workspaces.find((w) => w.key === key) ?? workspaces[0]!;
-  const nav = navFor(workspace);
+  const nav = navFor(workspace, me);
 
   const ctx: Ctx = {
     me,

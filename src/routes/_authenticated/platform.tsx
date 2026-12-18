@@ -11,9 +11,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/platform")({
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
-    if (
-      !me.platform_roles.some((r) => ["PAD", "AUD", "GOV", "SUP", "FIN", "AST", "ASV"].includes(r))
-    )
+    if (!me.platform_roles.some((r) => ["PAD", "AUD", "GOV", "FIN"].includes(r)))
       throw new Error("Halaman ini hanya untuk petugas platform.");
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(platformQuery),

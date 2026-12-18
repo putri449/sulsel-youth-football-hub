@@ -13,6 +13,8 @@ import {
   Receipt,
   type LucideIcon,
 } from "lucide-react";
+import type { Me, Workspace } from "@/lib/sfe";
+
 export interface DemoModule {
   slug: string;
   title: string;
@@ -389,3 +391,51 @@ export const MODULES: DemoModule[] = [
     ],
   },
 ];
+
+const BROWSE_MODULES = ["kompetisi", "klasemen"];
+
+export function modulesForWorkspace(me: Me, workspace: Workspace): DemoModule[] {
+  const allowed = new Set<string>(BROWSE_MODULES);
+
+  switch (workspace.kind) {
+    case "wali":
+      ["jadwal", "latihan", "perkembangan", "scouting"].forEach((slug) => allowed.add(slug));
+      break;
+    case "org":
+      [
+        "pendaftaran",
+        "jadwal",
+        "pertandingan",
+        "wasit",
+        "laporan",
+        "latihan",
+        "scouting",
+        "billing",
+      ].forEach((slug) => allowed.add(slug));
+      break;
+    case "pelatih":
+      ["jadwal", "pertandingan", "latihan", "perkembangan"].forEach((slug) => allowed.add(slug));
+      break;
+    case "official":
+      ["jadwal", "pertandingan", "wasit", "laporan"].forEach((slug) => allowed.add(slug));
+      break;
+    case "association":
+      allowed.add("asosiasi");
+      break;
+    case "platform":
+      if (me.platform_roles.some((role) => ["AST", "ASV", "PAD", "AUD"].includes(role))) {
+        allowed.add("asosiasi");
+      }
+      if (me.platform_roles.some((role) => ["FIN", "PAD", "AUD"].includes(role))) {
+        allowed.add("billing");
+      }
+      break;
+    case "scout":
+      allowed.add("scouting");
+      break;
+    case "verifier":
+      break;
+  }
+
+  return MODULES.filter((module) => allowed.has(module.slug));
+}

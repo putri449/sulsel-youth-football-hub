@@ -28,13 +28,29 @@ function ResetPassword() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (window.location.hash.includes("type=recovery")) setReady(true);
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") setReady(true);
     });
-    void supabase.auth.getSession().then(({ data: s }) => {
-      if (s.session) setReady(true);
+
+    void supabase.auth.getSession().then(async ({ data: sessionData }) => {
+      if (!sessionData.session) return;
+      const { data: claimsData, error } = await supabase.auth.getClaims(
+        sessionData.session.access_token,
+      );
+      const methods = claimsData?.claims?.amr;
+      setReady(
+        !error &&
+          Array.isArray(methods) &&
+          methods.some(
+            (method) =>
+              typeof method === "object" &&
+              method !== null &&
+              "method" in method &&
+              method.method === "recovery",
+          ),
+      );
     });
+
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -45,14 +61,19 @@ function ResetPassword() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-    if (error) {
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        toast.error("Kata sandi tidak dapat diubah. Minta tautan baru.");
+        return;
+      }
+      toast.success("Kata sandi diperbarui.");
+      void navigate({ to: "/beranda", replace: true });
+    } catch {
       toast.error("Kata sandi tidak dapat diubah. Minta tautan baru.");
-      return;
+    } finally {
+      setBusy(false);
     }
-    toast.success("Kata sandi diperbarui.");
-    void navigate({ to: "/beranda", replace: true });
   }
 
   return (
@@ -61,7 +82,7 @@ function ResetPassword() {
         <h1 className="text-2xl font-black">Atur kata sandi baru</h1>
         {ready ? (
           <form onSubmit={submit} className="mt-5 grid gap-4">
-            <Field label="Kata sandi baru" htmlFor="new-password" hint="Minimal 8 karakter.">
+            <Field label="Kata sandi baru" htmlFor="new-password" hint="Minimal 12 karakter.">
               <Input
                 id="new-password"
                 type="password"
