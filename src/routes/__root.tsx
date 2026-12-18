@@ -84,11 +84,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Sulsel Football Ecosystem" },
-      { name: "description", content: "Platform digital terpadu sepakbola usia dini Sulawesi Selatan." },
+      {
+        name: "description",
+        content: "Platform digital terpadu sepakbola usia dini Sulawesi Selatan.",
+      },
       { name: "theme-color", content: "#14402e" },
       { name: "author", content: "PT. POWER SPORT MANAGEMENT" },
       { property: "og:title", content: "Sulsel Football Ecosystem" },
-      { property: "og:description", content: "Platform digital terpadu sepakbola usia dini Sulawesi Selatan." },
+      {
+        property: "og:description",
+        content: "Platform digital terpadu sepakbola usia dini Sulawesi Selatan.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -132,10 +138,20 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
+    if (import.meta.env.PROD && "serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.error("Pendaftaran service worker gagal", error);
+      });
+    }
+
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      if (event === "SIGNED_OUT") {
+        void queryClient.cancelQueries().then(() => queryClient.clear());
+        return;
+      }
+      void queryClient.invalidateQueries();
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);

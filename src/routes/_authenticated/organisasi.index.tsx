@@ -44,7 +44,15 @@ function Organizations() {
           </Button>
         }
       />
-      <div><Button variant="outline" disabled={act.pending} onClick={() => act.run(exportOrganizations, "Daftar organisasi terverifikasi diekspor.")}>Ekspor organisasi terverifikasi (CSV)</Button></div>
+      <div>
+        <Button
+          variant="outline"
+          disabled={act.pending}
+          onClick={() => act.run(exportOrganizations, "Daftar organisasi terverifikasi diekspor.")}
+        >
+          Ekspor organisasi terverifikasi (CSV)
+        </Button>
+      </div>
       {invites.length ? (
         <Panel title="Undangan untuk Anda">
           {invites.map((i) => (

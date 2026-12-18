@@ -8,7 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 
 const TONES: Record<Tone, string> = {
@@ -21,7 +27,12 @@ const TONES: Record<Tone, string> = {
 
 export function Pill({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", TONES[tone])}>
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        TONES[tone],
+      )}
+    >
       {children}
     </span>
   );
@@ -32,13 +43,25 @@ export function StatusPill({ status }: { status: string }) {
   return <Pill tone={s.tone}>{s.label}</Pill>;
 }
 
-export function PageHeader({ title, subtitle, action, eyebrow }: {
-  title: string; subtitle?: ReactNode; action?: ReactNode; eyebrow?: ReactNode;
+export function PageHeader({
+  title,
+  subtitle,
+  action,
+  eyebrow,
+}: {
+  title: string;
+  subtitle?: ReactNode;
+  action?: ReactNode;
+  eyebrow?: ReactNode;
 }) {
   return (
     <header className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
       <div className="min-w-0">
-        {eyebrow ? <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{eyebrow}</div> : null}
+        {eyebrow ? (
+          <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {eyebrow}
+          </div>
+        ) : null}
         <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
         {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
       </div>
@@ -47,8 +70,18 @@ export function PageHeader({ title, subtitle, action, eyebrow }: {
   );
 }
 
-export function Panel({ title, description, action, children, className }: {
-  title?: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string;
+export function Panel({
+  title,
+  description,
+  action,
+  children,
+  className,
+}: {
+  title?: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
 }) {
   return (
     <section className={cn("rounded-2xl border bg-card p-4 shadow-card sm:p-5", className)}>
@@ -56,7 +89,9 @@ export function Panel({ title, description, action, children, className }: {
         <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
           <div className="min-w-0">
             {title ? <h2 className="text-base font-bold">{title}</h2> : null}
-            {description ? <p className="mt-0.5 text-sm text-muted-foreground">{description}</p> : null}
+            {description ? (
+              <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+            ) : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
         </div>
@@ -66,11 +101,21 @@ export function Panel({ title, description, action, children, className }: {
   );
 }
 
-export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function Empty({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <div className="rounded-xl border border-dashed bg-muted/40 px-4 py-8 text-center">
       <p className="font-semibold">{title}</p>
-      {children ? <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{children}</p> : null}
+      {children ? (
+        <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{children}</p>
+      ) : null}
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
     </div>
   );
@@ -78,13 +123,26 @@ export function Empty({ title, children, action }: { title: string; children?: R
 
 export function Loading({ label = "Memuat…" }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+    <div
+      role="status"
+      className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"
+    >
       <Loader2 className="size-4 animate-spin" aria-hidden /> {label}
     </div>
   );
 }
 
-export function Field({ label, htmlFor, hint, children }: { label: string; htmlFor: string; hint?: string; children: ReactNode }) {
+export function Field({
+  label,
+  htmlFor,
+  hint,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={htmlFor}>{label}</Label>
@@ -119,15 +177,36 @@ export function useAct() {
 }
 
 /** Confirmation dialog that collects an optional/required written reason. */
-export function ReasonDialog({ trigger, title, description, label = "Catatan", required = false, confirmLabel = "Konfirmasi", destructive = false, onConfirm }: {
-  trigger: ReactNode; title: string; description?: string; label?: string; required?: boolean;
-  confirmLabel?: string; destructive?: boolean; onConfirm: (note: string) => Promise<unknown>;
+export function ReasonDialog({
+  trigger,
+  title,
+  description,
+  label = "Catatan",
+  required = false,
+  confirmLabel = "Konfirmasi",
+  destructive = false,
+  onConfirm,
+}: {
+  trigger: ReactNode;
+  title: string;
+  description?: string;
+  label?: string;
+  required?: boolean;
+  confirmLabel?: string;
+  destructive?: boolean;
+  onConfirm: (note: string) => Promise<unknown>;
 }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setNote(""); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (!o) setNote("");
+      }}
+    >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -135,20 +214,37 @@ export function ReasonDialog({ trigger, title, description, label = "Catatan", r
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
         <div className="grid gap-1.5">
-          <Label htmlFor="reason-note">{label}{required ? " (wajib)" : " (opsional)"}</Label>
-          <Textarea id="reason-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
+          <Label htmlFor="reason-note">
+            {label}
+            {required ? " (wajib)" : " (opsional)"}
+          </Label>
+          <Textarea
+            id="reason-note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+          />
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>Batal</Button>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Batal
+          </Button>
           <Button
             variant={destructive ? "destructive" : "default"}
             disabled={busy || (required && note.trim() === "")}
             onClick={async () => {
               setBusy(true);
-              try { await onConfirm(note.trim()); setOpen(false); setNote(""); } finally { setBusy(false); }
+              try {
+                await onConfirm(note.trim());
+                setOpen(false);
+                setNote("");
+              } finally {
+                setBusy(false);
+              }
             }}
           >
-            {busy ? <Loader2 className="animate-spin" /> : null}{confirmLabel}
+            {busy ? <Loader2 className="animate-spin" /> : null}
+            {confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

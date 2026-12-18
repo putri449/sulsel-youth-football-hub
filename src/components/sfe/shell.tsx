@@ -204,7 +204,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
-    await supabase.auth.signOut();
+    window.localStorage.removeItem(`sfe.workspace.${me.person.id}`);
+    await supabase.auth.signOut({ scope: "global" });
     void navigate({ to: "/auth", replace: true });
   }
 

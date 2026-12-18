@@ -4,6 +4,7 @@
   "description": "Platform terpadu sepakbola usia dini Sulawesi Selatan",
   "start_url": "/beranda",
   "display": "standalone",
+  "scope": "/",
   "background_color": "#f7f5ee",
   "theme_color": "#14402e",
   "lang": "id",

@@ -32,17 +32,25 @@ function ResetPassword() {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") setReady(true);
     });
-    void supabase.auth.getSession().then(({ data: s }) => { if (s.session) setReady(true); });
+    void supabase.auth.getSession().then(({ data: s }) => {
+      if (s.session) setReady(true);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (password.length < 8) { toast.error("Kata sandi minimal 8 karakter."); return; }
+    if (password.length < 8) {
+      toast.error("Kata sandi minimal 8 karakter.");
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (error) { toast.error("Kata sandi tidak dapat diubah. Minta tautan baru."); return; }
+    if (error) {
+      toast.error("Kata sandi tidak dapat diubah. Minta tautan baru.");
+      return;
+    }
     toast.success("Kata sandi diperbarui.");
     void navigate({ to: "/beranda", replace: true });
   }
@@ -54,14 +62,29 @@ function ResetPassword() {
         {ready ? (
           <form onSubmit={submit} className="mt-5 grid gap-4">
             <Field label="Kata sandi baru" htmlFor="new-password" hint="Minimal 8 karakter.">
-              <Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <Input
+                id="new-password"
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
             </Field>
-            <Button type="submit" disabled={busy}>Simpan kata sandi</Button>
+            <Button type="submit" disabled={busy}>
+              Simpan kata sandi
+            </Button>
           </form>
         ) : (
           <>
-            <p className="mt-2 text-sm text-muted-foreground">Tautan pemulihan tidak valid atau sudah kedaluwarsa.</p>
-            <Button asChild variant="outline" className="mt-4"><Link to="/auth" search={{ mode: "lupa" }}>Minta tautan baru</Link></Button>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Tautan pemulihan tidak valid atau sudah kedaluwarsa.
+            </p>
+            <Button asChild variant="outline" className="mt-4">
+              <Link to="/auth" search={{ mode: "lupa" }}>
+                Minta tautan baru
+              </Link>
+            </Button>
           </>
         )}
       </div>

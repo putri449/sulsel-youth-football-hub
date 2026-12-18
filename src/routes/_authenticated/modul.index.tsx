@@ -14,7 +14,8 @@ function Modules() {
       <div className="rounded-xl border border-info/20 bg-info-soft p-4 text-sm text-info">
         <p className="font-bold">12 modul operasional · Data nyata</p>
         <p className="mt-1">
-          Aktivitas disimpan sesuai organisasi, peran, penugasan, dan persetujuan wali. Mulai dari event, pendaftaran, jadwal, pertandingan, atau latihan.
+          Aktivitas disimpan sesuai organisasi, peran, penugasan, dan persetujuan wali. Mulai dari
+          event, pendaftaran, jadwal, pertandingan, atau latihan.
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

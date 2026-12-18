@@ -1,16 +1,62 @@
-import {describe,it,expect} from 'vitest';
-import {defaultWorkspaceKey,heldRoles,type Me} from '@/lib/sfe';
-import {csvCell,csvText} from '@/lib/sfe-export';
-const account=(roles:string[],children=0):Me=>({person:{id:'test',full_name:'Test',email:null,phone:null,birth_date:null,regency:null},platform_roles:roles,memberships:[],team_assignments:[],children_count:children,pending_invitations:0,unread_notifications:0});
-describe('production workspace defaults',()=>{
- it('preserves scout role as an array on a multi-role account',()=>expect(heldRoles(account(['SCT','PAD']))).toEqual(['USER','SCT','PAD']));
- it('starts a PAD+VER account in platform instead of guardian',()=>expect(defaultWorkspaceKey(account(['PAD','VER']))).toBe('platform'));
- it('gives a scout-only account its own workspace, not inaccessible platform',()=>expect(defaultWorkspaceKey(account(['SCT']))).toBe('scout'));
- it('starts a verifier-only account in verification',()=>expect(defaultWorkspaceKey(account(['VER']))).toBe('verifier'));
- it('honors a valid explicit choice even for admins',()=>expect(defaultWorkspaceKey(account(['PAD']),'wali')).toBe('wali'));
- it('does not restore a revoked workspace',()=>expect(defaultWorkspaceKey(account([]),'platform')).toBe('wali'));
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { defaultWorkspaceKey, heldRoles, type Me } from "@/lib/sfe";
+import { csvCell, csvText } from "@/lib/sfe-export";
+const account = (roles: string[], children = 0): Me => ({
+  person: {
+    id: "test",
+    full_name: "Test",
+    email: null,
+    phone: null,
+    birth_date: null,
+    regency: null,
+  },
+  platform_roles: roles,
+  memberships: [],
+  team_assignments: [],
+  children_count: children,
+  pending_invitations: 0,
+  unread_notifications: 0,
 });
-describe('CSV exports',()=>{
- it('neutralizes spreadsheet formulas after whitespace',()=>expect(csvCell('  =HYPERLINK("x")')).toBe('"\'  =HYPERLINK(""x"")"'));
- it('preserves commas, quotes, and multiline field content',()=>expect(csvText(['Nama'],[['SSB "A", B\nC']])).toBe('\uFEFF"Nama"\r\n"SSB ""A"", B\nC"'));
+describe("production workspace defaults", () => {
+  it("preserves scout role as an array on a multi-role account", () =>
+    expect(heldRoles(account(["SCT", "PAD"]))).toEqual(["USER", "SCT", "PAD"]));
+  it("starts a PAD+VER account in platform instead of guardian", () =>
+    expect(defaultWorkspaceKey(account(["PAD", "VER"]))).toBe("platform"));
+  it("gives a scout-only account its own workspace, not inaccessible platform", () =>
+    expect(defaultWorkspaceKey(account(["SCT"]))).toBe("scout"));
+  it("starts a verifier-only account in verification", () =>
+    expect(defaultWorkspaceKey(account(["VER"]))).toBe("verifier"));
+  it("honors a valid explicit choice even for admins", () =>
+    expect(defaultWorkspaceKey(account(["PAD"]), "wali")).toBe("wali"));
+  it("does not restore a revoked workspace", () =>
+    expect(defaultWorkspaceKey(account([]), "platform")).toBe("wali"));
+});
+describe("authentication session cleanup", () => {
+  it("uses global sign-out and clears the active workspace preference", () => {
+    const shell = readFileSync("src/components/sfe/shell.tsx", "utf8");
+    const root = readFileSync("src/routes/__root.tsx", "utf8");
+
+    expect(shell).toMatch(/signOut\(\{\s*scope:\s*"global"\s*\}\)/);
+    expect(shell).toMatch(/localStorage\.removeItem/);
+    expect(root).toMatch(/event === "SIGNED_OUT"/);
+    expect(root).toMatch(/queryClient\.clear\(\)/);
+  });
+});
+
+describe("PWA privacy shell", () => {
+  it("publishes an application scope and does not cache API origins", () => {
+    const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
+    const worker = readFileSync("public/sw.js", "utf8");
+
+    expect(manifest.scope).toBe("/");
+    expect(worker).not.toMatch(/supabase|\/rest\/v1|\/auth\/v1/i);
+  });
+});
+
+describe("CSV exports", () => {
+  it("neutralizes spreadsheet formulas after whitespace", () =>
+    expect(csvCell('  =HYPERLINK("x")')).toBe('"\'  =HYPERLINK(""x"")"'));
+  it("preserves commas, quotes, and multiline field content", () =>
+    expect(csvText(["Nama"], [['SSB "A", B\nC']])).toBe('\uFEFF"Nama"\r\n"SSB ""A"", B\nC"'));
 });

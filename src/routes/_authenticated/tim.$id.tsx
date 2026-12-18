@@ -32,8 +32,22 @@ function Team() {
         subtitle={`${d.team.age_group} · Musim ${d.team.season_year}`}
         action={<StatusPill status={d.team.status} />}
       />
-      <div className="no-print"><Button variant="outline" onClick={() => window.print()}>Cetak susunan pemain</Button><p className="mt-2 text-xs text-muted-foreground">Salinan roster internal, bukan DSP resmi atau QR verifikasi pertandingan. Jaga kerahasiaan data pemain.</p></div>
-      <div className="print-only"><h1>Susunan pemain · {d.team.name}</h1><p>{d.team.org_name} · {d.team.age_group} · Musim {d.team.season_year}</p><p>Salinan internal SFE · Bukan dokumen pengesahan pertandingan</p></div>
+      <div className="no-print">
+        <Button variant="outline" onClick={() => window.print()}>
+          Cetak susunan pemain
+        </Button>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Salinan roster internal, bukan DSP resmi atau QR verifikasi pertandingan. Jaga kerahasiaan
+          data pemain.
+        </p>
+      </div>
+      <div className="print-only">
+        <h1>Susunan pemain · {d.team.name}</h1>
+        <p>
+          {d.team.org_name} · {d.team.age_group} · Musim {d.team.season_year}
+        </p>
+        <p>Salinan internal SFE · Bukan dokumen pengesahan pertandingan</p>
+      </div>
       <Panel
         className="print-roster"
         title="Roster aktif"

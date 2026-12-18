@@ -205,7 +205,18 @@ function Platform() {
       <Panel
         title="Audit platform"
         description="50 catatan terbaru. Ekspor memuat seluruh catatan sesuai hak akses, tanpa identitas anak atau rincian kasus."
-        action={me.platform_roles.some(r => ["PAD", "AUD", "GOV"].includes(r)) ? <Button size="sm" variant="outline" disabled={act.pending} onClick={() => act.run(exportAudit, "Audit diekspor.")}>Ekspor audit (CSV)</Button> : null}
+        action={
+          me.platform_roles.some((r) => ["PAD", "AUD", "GOV"].includes(r)) ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={act.pending}
+              onClick={() => act.run(exportAudit, "Audit diekspor.")}
+            >
+              Ekspor audit (CSV)
+            </Button>
+          ) : null
+        }
       >
         {d.audit.length ? (
           d.audit.map((a) => (
