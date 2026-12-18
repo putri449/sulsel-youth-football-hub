@@ -83,4 +83,47 @@ describe("Supabase migration application", () => {
       sql.unsafe("select public.training_overview()"),
     ).rejects.toThrow("Anda harus masuk terlebih dahulu");
   });
+
+  it("enqueues only critical notification kinds for persons with an email", async () => {
+    const accountId = "11111111-1111-4111-8111-111111111111";
+    await sql.unsafe(`
+      insert into public.persons (id, account_id, full_name, email)
+      values ('22222222-2222-4222-8222-222222222222', '${accountId}', 'Wali Uji', 'wali@example.com')
+    `);
+
+    await sql.unsafe(`
+      insert into public.notifications (recipient_account_id, kind, title, body, link)
+      values ('${accountId}', 'safeguarding', 'Laporan baru', 'Pesan aman.', '/platform')
+    `);
+
+    const critical = await sql<{ recipient_email: string; subject: string }[]>`
+      select recipient_email, subject
+      from public.notification_email_outbox
+    `;
+    expect(critical).toEqual([
+      { recipient_email: "wali@example.com", subject: "Laporan baru" },
+    ]);
+
+    await sql.unsafe(`
+      insert into public.notifications (recipient_account_id, kind, title, body, link)
+      values ('${accountId}', 'latihan', 'Jadwal latihan', 'Pesan rutin.', '/latihan')
+    `);
+
+    const count = await sql<{ count: number }[]>`
+      select count(*)::int as count from public.notification_email_outbox
+    `;
+    expect(count[0]?.count).toBe(1);
+
+    const deliveryColumns = await sql<{ column_name: string }[]>`
+      select column_name
+      from information_schema.columns
+      where table_schema = 'public'
+        and table_name = 'notification_email_outbox'
+        and column_name in ('delivery_status', 'delivery_updated_at')
+    `;
+    expect(deliveryColumns.map((column) => column.column_name).sort()).toEqual([
+      "delivery_status",
+      "delivery_updated_at",
+    ]);
+  });
 });

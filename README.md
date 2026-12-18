@@ -45,13 +45,24 @@ bun run db:migration:check
 bun run db:migration:test
 bun run db:migration:dry-run
 bun run db:migration:push
+bun run db:function:deploy
 ```
 
-`db:migration:test` memverifikasi pasangan file, mereset database Supabase lokal dari semua migration,
-dan menjalankan PostgreSQL dalam Testcontainers. Jalankan dengan Docker Desktop aktif.
-`db:migration:dry-run`
-emeriksa daftar migration remote sebelum penempatan production. `db:migration:push` baru
-boleh dijalankan setelah hasil dry-run disetujui.
+`db:migration:test` memverifikasi pasangan file dan menjalankan semua migration pada PostgreSQL
+Testcontainers. Jalankan dengan Docker Desktop aktif. `db:migration:dry-run` memeriksa daftar
+migration remote sebelum penempatan production. `db:migration:push` baru boleh dijalankan setelah
+hasil dry-run disetujui.
+
+Untuk email transaksional kritis, set secret SMTP pada Supabase Edge Functions. Nilainya harus
+diperoleh dari penyedia SMTP dan tidak boleh disimpan pada `.env` frontend.
+
+```sh
+supabase secrets set SMTP_HOST=<smtp-host> SMTP_PORT=587 SMTP_USER=<username> SMTP_PASS=<password> SMTP_FROM=<sender> SMTP_SECURE=false SFE_APP_URL=https://... --remote
+bun run db:function:deploy
+```
+
+Gunakan `SMTP_PORT=465` dan `SMTP_SECURE=true` untuk koneksi SMTPS implisit. Untuk port 587,
+gunakan STARTTLS dengan `SMTP_SECURE=false`.
 
 ## Development
 

@@ -15,6 +15,7 @@
     "db:migration:test": "bun run db:migration:check && bunx vitest run src/test/database-migrations.test.ts --environment node",
     "db:migration:dry-run": "bun run db:migration:test && supabase db push --dry-run --remote",
     "db:migration:push": "bun run db:migration:test && supabase db push --remote",
+    "db:function:deploy": "supabase functions deploy send-critical-emails --remote",
     "test:watch": "vitest"
   },
   "overrides": {
