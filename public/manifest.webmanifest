@@ -1,0 +1,11 @@
+{
+  "name": "Sulsel Football Ecosystem",
+  "short_name": "SFE",
+  "description": "Platform terpadu sepakbola usia dini Sulawesi Selatan",
+  "start_url": "/beranda",
+  "display": "standalone",
+  "background_color": "#f7f5ee",
+  "theme_color": "#14402e",
+  "lang": "id",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
