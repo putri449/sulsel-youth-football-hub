@@ -1523,6 +1523,10 @@ export type Database = {
         Args: { _accept: boolean; _id: string }
         Returns: undefined
       }
+      resubmit_guardian_evidence: {
+        Args: { _relationship: string }
+        Returns: undefined
+      }
       review_affiliation: {
         Args: { _approve: boolean; _id: string; _note: string }
         Returns: undefined

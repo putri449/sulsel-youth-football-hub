@@ -2,15 +2,34 @@ import { createContext, useContext, useMemo, useState, useEffect, type ReactNode
 import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
-  Bell, Building2, CalendarDays, ChartNoAxesColumn, ClipboardCheck, Dumbbell, GraduationCap, Home,
-  LayoutGrid, LifeBuoy, LogOut, ShieldCheck, Trophy, UserRound, Users, type LucideIcon,
+  Bell,
+  Building2,
+  CalendarDays,
+  ChartNoAxesColumn,
+  ClipboardCheck,
+  Dumbbell,
+  GraduationCap,
+  Home,
+  LayoutGrid,
+  LifeBuoy,
+  LogOut,
+  ShieldCheck,
+  Trophy,
+  UserRound,
+  Users,
+  type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery, workspacesOf, type Me, type Workspace } from "@/lib/sfe";
 import { cn } from "@/lib/utils";
 import { selectCls } from "./ui";
 
-interface Ctx { me: Me; workspaces: Workspace[]; workspace: Workspace; setWorkspace: (key: string) => void }
+interface Ctx {
+  me: Me;
+  workspaces: Workspace[];
+  workspace: Workspace;
+  setWorkspace: (key: string) => void;
+}
 const WorkspaceCtx = createContext<Ctx | null>(null);
 
 export function useWorkspace(): Ctx {
@@ -29,24 +48,46 @@ function navFor(ws: Workspace) {
   const help = { label: "Bantuan & lapor", icon: LifeBuoy, link: linkOptions({ to: "/bantuan" }) };
   const orgs = { label: "Organisasi", icon: Building2, link: linkOptions({ to: "/organisasi" }) };
   const mod = (label: string, icon: LucideIcon, slug: string) => ({
-    label, icon, link: linkOptions({ to: "/modul/$slug", params: { slug } }),
+    label,
+    icon,
+    link: linkOptions({ to: "/modul/$slug", params: { slug } }),
   });
   const children = { label: "Anak", icon: Users, link: linkOptions({ to: "/anak" }) };
   const coaches = { label: "Tim saya", icon: GraduationCap, link: linkOptions({ to: "/pelatih" }) };
-  const verification = { label: "Verifikasi", icon: ShieldCheck, link: linkOptions({ to: "/verifikasi" }) };
+  const verification = {
+    label: "Verifikasi",
+    icon: ShieldCheck,
+    link: linkOptions({ to: "/verifikasi" }),
+  };
   const platform = { label: "Platform", icon: ShieldCheck, link: linkOptions({ to: "/platform" }) };
-  const orgDetail = { label: "Organisasi", icon: Building2, link: linkOptions({ to: "/organisasi/$id", params: { id: ws.orgId ?? "" } }) };
-  type Item = typeof home | typeof notif | typeof account | typeof modules | typeof help | typeof orgs | typeof children | typeof coaches | typeof verification | typeof platform | typeof orgDetail | ReturnType<typeof mod>;
+  const orgDetail = {
+    label: "Organisasi",
+    icon: Building2,
+    link: linkOptions({ to: "/organisasi/$id", params: { id: ws.orgId ?? "" } }),
+  };
+  type Item =
+    | typeof home
+    | typeof notif
+    | typeof account
+    | typeof modules
+    | typeof help
+    | typeof orgs
+    | typeof children
+    | typeof coaches
+    | typeof verification
+    | typeof platform
+    | typeof orgDetail
+    | ReturnType<typeof mod>;
   let main: Item[];
   let extra: Item[];
   switch (ws.kind) {
     case "org":
-      main = [
-        home,
-        orgDetail,
-        mod("Kompetisi", Trophy, "kompetisi"),
+      main = [home, orgDetail, mod("Kompetisi", Trophy, "kompetisi")];
+      extra = [
+        orgs,
+        mod("Pendaftaran event", ClipboardCheck, "pendaftaran"),
+        mod("Billing", ChartNoAxesColumn, "billing"),
       ];
-      extra = [orgs, mod("Pendaftaran event", ClipboardCheck, "pendaftaran"), mod("Billing", ChartNoAxesColumn, "billing")];
       break;
     case "pelatih":
       main = [home, coaches, mod("Latihan", Dumbbell, "latihan")];
@@ -62,9 +103,15 @@ function navFor(ws: Workspace) {
       break;
     default:
       main = [home, children, mod("Jadwal", CalendarDays, "jadwal")];
-      extra = [orgs, { label: "Profil pelatih", icon: GraduationCap, link: linkOptions({ to: "/pelatih" }) }];
+      extra = [
+        orgs,
+        { label: "Profil pelatih", icon: GraduationCap, link: linkOptions({ to: "/pelatih" }) },
+      ];
   }
-  return { mobile: [...main, notif, account], desktop: [...main, notif, ...extra, modules, help, account] };
+  return {
+    mobile: [...main, notif, account],
+    desktop: [...main, notif, ...extra, modules, help, account],
+  };
 }
 
 function Brand({ light = false }: { light?: boolean }) {
@@ -72,8 +119,22 @@ function Brand({ light = false }: { light?: boolean }) {
     <Link to="/beranda" className="flex items-center gap-2.5">
       <img src="/favicon.svg" alt="" className="size-9 rounded-xl" />
       <span className="leading-none">
-        <span className={cn("block font-display text-lg font-black tracking-tight", light ? "text-sidebar-foreground" : "text-foreground")}>SFE</span>
-        <span className={cn("block text-[10px] font-semibold uppercase tracking-[0.14em]", light ? "text-sidebar-foreground/70" : "text-muted-foreground")}>Sulsel Football</span>
+        <span
+          className={cn(
+            "block font-display text-lg font-black tracking-tight",
+            light ? "text-sidebar-foreground" : "text-foreground",
+          )}
+        >
+          SFE
+        </span>
+        <span
+          className={cn(
+            "block text-[10px] font-semibold uppercase tracking-[0.14em]",
+            light ? "text-sidebar-foreground/70" : "text-muted-foreground",
+          )}
+        >
+          Sulsel Football
+        </span>
       </span>
     </Link>
   );
@@ -83,16 +144,30 @@ function WorkspaceSelect({ id, dark = false }: { id: string; dark?: boolean }) {
   const { workspaces, workspace, setWorkspace } = useWorkspace();
   return (
     <div className="grid gap-1">
-      <label htmlFor={id} className={cn("text-[10px] font-semibold uppercase tracking-[0.14em]", dark ? "text-sidebar-foreground/70" : "text-muted-foreground")}>
+      <label
+        htmlFor={id}
+        className={cn(
+          "text-[10px] font-semibold uppercase tracking-[0.14em]",
+          dark ? "text-sidebar-foreground/70" : "text-muted-foreground",
+        )}
+      >
         Peran aktif
       </label>
       <select
         id={id}
         value={workspace.key}
         onChange={(e) => setWorkspace(e.target.value)}
-        className={cn(selectCls, "font-semibold", dark && "border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground")}
+        className={cn(
+          selectCls,
+          "font-semibold",
+          dark && "border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground",
+        )}
       >
-        {workspaces.map((w) => <option key={w.key} value={w.key}>{w.label}</option>)}
+        {workspaces.map((w) => (
+          <option key={w.key} value={w.key}>
+            {w.label}
+          </option>
+        ))}
       </select>
     </div>
   );
@@ -104,12 +179,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const workspaces = useMemo(() => workspacesOf(me), [me]);
   const [key, setKey] = useState<string>("wali");
-  useEffect(() => { setKey(window.localStorage.getItem(STORE_KEY) ?? "wali"); }, []);
+  useEffect(() => {
+    setKey(window.localStorage.getItem(STORE_KEY) ?? "wali");
+  }, []);
   const workspace = workspaces.find((w) => w.key === key) ?? workspaces[0]!;
   const nav = navFor(workspace);
 
   const ctx: Ctx = {
-    me, workspaces, workspace,
+    me,
+    workspaces,
+    workspace,
     setWorkspace: (k) => {
       window.localStorage.setItem(STORE_KEY, k);
       setKey(k);
@@ -124,13 +203,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     void navigate({ to: "/auth", replace: true });
   }
 
-  const itemCls = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
-  const activeCls = "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground";
+  const itemCls =
+    "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
+  const activeCls =
+    "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground";
 
   return (
     <WorkspaceCtx.Provider value={ctx}>
       <div className="min-h-screen lg:pl-64">
-        <a href="#konten" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
+        <a
+          href="#konten"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+        >
           Lewati ke konten
         </a>
         {/* desktop sidebar */}
@@ -139,17 +223,26 @@ export function AppShell({ children }: { children: ReactNode }) {
           <WorkspaceSelect id="ws-desktop" dark />
           <nav aria-label="Navigasi utama" className="flex flex-1 flex-col gap-1 overflow-y-auto">
             {nav.desktop.map((n) => (
-              <Link key={n.label} {...n.link} className={itemCls} activeProps={{ className: activeCls }}>
+              <Link
+                key={n.label}
+                {...n.link}
+                className={itemCls}
+                activeProps={{ className: activeCls }}
+              >
                 <n.icon className="size-4.5 shrink-0" aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{n.label}</span>
                 {n.label === "Notifikasi" && me.unread_notifications > 0 ? (
-                  <span className="rounded-full bg-sidebar-primary px-1.5 text-xs font-bold text-sidebar-primary-foreground">{me.unread_notifications}</span>
+                  <span className="rounded-full bg-sidebar-primary px-1.5 text-xs font-bold text-sidebar-primary-foreground">
+                    {me.unread_notifications}
+                  </span>
                 ) : null}
               </Link>
             ))}
           </nav>
           <div className="border-t border-sidebar-border pt-3">
-            <p className="truncate text-sm font-semibold text-sidebar-foreground">{me.person.full_name}</p>
+            <p className="truncate text-sm font-semibold text-sidebar-foreground">
+              {me.person.full_name}
+            </p>
             <p className="truncate text-xs text-sidebar-foreground/70">{me.person.email}</p>
             <button onClick={signOut} className={cn(itemCls, "mt-2 w-full px-0")}>
               <LogOut className="size-4" aria-hidden /> Keluar
@@ -160,13 +253,23 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* mobile top bar */}
         <header className="sticky top-0 z-30 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3 border-b bg-background/95 px-4 py-2.5 backdrop-blur lg:hidden">
           <Brand />
-          <div className="min-w-0 justify-self-end w-full max-w-[13rem]"><WorkspaceSelect id="ws-mobile" /></div>
+          <div className="min-w-0 justify-self-end w-full max-w-[13rem]">
+            <WorkspaceSelect id="ws-mobile" />
+          </div>
         </header>
 
-        <main id="konten" className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 lg:px-8 lg:pb-12 lg:pt-8">{children}</main>
+        <main
+          id="konten"
+          className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 lg:px-8 lg:pb-12 lg:pt-8"
+        >
+          {children}
+        </main>
 
         {/* mobile bottom nav */}
-        <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <nav
+          aria-label="Navigasi utama"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+        >
           {nav.mobile.map((n) => (
             <Link
               key={n.label}

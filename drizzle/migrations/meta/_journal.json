@@ -15,6 +15,13 @@
       "when": 1797584868566,
       "tag": "0001_sfe_foundation_workflows",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797586802127,
+      "tag": "0002_guardian_evidence_resubmission",
+      "breakpoints": true
     }
   ]
 }
