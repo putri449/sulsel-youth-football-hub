@@ -98,6 +98,10 @@ function navFor(ws: Workspace) {
       main = [home, verification, orgs];
       extra = [];
       break;
+    case "scout":
+      main = [home, mod("Scouting", Users, "scouting"), orgs];
+      extra = [];
+      break;
     case "platform":
       main = [home, platform, mod("Analitik", ChartNoAxesColumn, "asosiasi")];
       extra = [orgs, mod("Billing", ClipboardCheck, "billing")];

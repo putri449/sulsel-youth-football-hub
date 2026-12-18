@@ -88,7 +88,7 @@ function Beranda() {
             {
               to: "/modul" as const,
               title: "Jelajahi semua modul",
-              text: "12 modul operasional dengan data contoh.",
+              text: "12 modul operasional menggunakan data nyata.",
               icon: LayoutGrid,
             },
             {

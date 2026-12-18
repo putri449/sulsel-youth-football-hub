@@ -191,7 +191,7 @@ export function ageOf(birthDate: string | null | undefined): number | null {
 }
 
 // ---------- ruang kerja (peran aktif) ----------
-export type WorkspaceKind = "wali" | "org" | "pelatih" | "verifier" | "platform";
+export type WorkspaceKind = "wali" | "org" | "pelatih" | "verifier" | "platform" | "scout";
 export interface Workspace {
   key: string;
   kind: WorkspaceKind;
@@ -223,9 +223,10 @@ export function workspacesOf(me: Me): Workspace[] {
   if (me.platform_roles.includes("VER")) {
     list.push({ key: "verifier", kind: "verifier", label: "Verifier SFE", hint: "Antrean verifikasi" });
   }
-  if (me.platform_roles.some((r) => r !== "VER")) {
+  if (me.platform_roles.some((r) => r !== "VER" && r !== "SCT")) {
     list.push({ key: "platform", kind: "platform", label: "Operasional platform", hint: "Peran, privasi, audit" });
   }
+  if (me.platform_roles.includes("SCT")) list.push({ key: "scout", kind: "scout", label: "Pemandu bakat", hint: "Akses terbatas atas keputusan wali" });
   return list;
 }
 
@@ -247,6 +248,7 @@ export function defaultWorkspaceKey(me: Me, saved?: string | null): string {
   if (saved && spaces.some(w => w.key === saved)) return saved;
   if (me.platform_roles.some(r => ['PAD','GOV','AUD','FIN','AST','ASV','SUP'].includes(r))) return 'platform';
   if (me.platform_roles.includes('VER')) return 'verifier';
+  if (me.platform_roles.includes('SCT')) return 'scout';
   if (me.children_count > 0) return 'wali';
   return spaces.find(w => w.kind === 'org')?.key ?? spaces.find(w => w.kind === 'pelatih')?.key ?? 'wali';
 }

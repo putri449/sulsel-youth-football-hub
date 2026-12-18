@@ -1,15 +1,16 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { MODULES } from "@/lib/sfe-modules";
-import { pageHead, competitionsQuery, scheduleQuery, officialsQuery, trainingQuery, developmentQuery, scoutingQuery, associationQuery, billingQuery } from "@/lib/sfe-data";
+import { pageHead, competitionsPageQuery, scheduleQuery, officialsQuery, trainingQuery, developmentQuery, scoutingQuery, associationQuery, billingQuery } from "@/lib/sfe-data";
 import { PageHeader, Panel, Pill } from "@/components/sfe/ui";
 import { CompetitionList } from "@/components/sfe/module-competition-list";
 import { ScheduleModule, OfficialsModule, TrainingModule, DevelopmentModule, AssociationModule, BillingModule } from "@/components/sfe/module-operations";
 import { ScoutingModule } from "@/components/sfe/module-scouting";
 import { RouteError, RouteNotFound } from "@/components/sfe/route-error";
 export const Route = createFileRoute("/_authenticated/modul/$slug")({
-  validateSearch: (s: Record<string, unknown>): { tab?: string } => typeof s["tab"] === "string" ? { tab: s["tab"] } : {},
+  validateSearch: (s: Record<string, unknown>): { tab?: string; page?: number } => ({ ...(typeof s["tab"] === "string" ? { tab: s["tab"] } : {}), ...(typeof s["page"] === "number" && Number.isFinite(s["page"]) ? {page: Math.max(1,Math.floor(s["page"]))} : {}) }),
+  loaderDeps: ({search}) => ({page:search.page??1}),
   beforeLoad: ({ params }) => { if (!MODULES.some(m => m.slug === params.slug)) throw notFound(); },
-  loader: async ({context,params}) => {
+  loader: async ({context,params,deps}) => {
     switch(params.slug) {
       case 'jadwal': await context.queryClient.ensureQueryData(scheduleQuery); break;
       case 'wasit': case 'laporan': await context.queryClient.ensureQueryData(officialsQuery); break;
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/modul/$slug")({
       case 'scouting': await context.queryClient.ensureQueryData(scoutingQuery); break;
       case 'asosiasi': await context.queryClient.ensureQueryData(associationQuery); break;
       case 'billing': await context.queryClient.ensureQueryData(billingQuery); break;
-      default: await context.queryClient.ensureQueryData(competitionsQuery);
+      default: await context.queryClient.ensureQueryData(competitionsPageQuery(deps.page));
     }
   },
   head: ({ params }) => pageHead(MODULES.find(m => m.slug === params.slug)?.title ?? "Modul SFE"),

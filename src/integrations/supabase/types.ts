@@ -2269,6 +2269,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _active_org_admin: { Args: { _org: string }; Returns: boolean }
       _age_on: { Args: { _dob: string; _on: string }; Returns: number }
       _audit: {
         Args: {
@@ -2409,6 +2410,7 @@ export type Database = {
       }
       competition_detail: { Args: { _id: string }; Returns: Json }
       competitions_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      competitions_page: { Args: { _page: number }; Returns: Json }
       correct_match_result: {
         Args: {
           _away_score: number

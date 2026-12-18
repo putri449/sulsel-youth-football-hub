@@ -23,6 +23,11 @@ describe("App routing", () => {
     "/bantuan",
     "/modul",
     "/modul/kompetisi",
+    "/kompetisi/event-id",
+    "/pertandingan/match-id",
+    "/latihan/session-id",
+    "/ketentuan",
+    "/privasi",
   ])("matches SFE page %s", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 

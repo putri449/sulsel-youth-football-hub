@@ -425,7 +425,7 @@ export interface CompetitionSummary {
   id: string; name: string; regency: string; location: string | null; start_date: string; end_date: string;
   status: string; org_name: string; mine: boolean; categories: string[]; teams: number; my_registrations: number;
 }
-export interface CompetitionList { organizer_orgs: { id: string; name: string }[]; items: CompetitionSummary[] }
+export interface CompetitionList { total: number; organizer_orgs: { id: string; name: string }[]; items: CompetitionSummary[] }
 export interface Category {
   id: string; age_group: string; max_age: number; format: string; max_teams: number; min_players: number;
   fee_amount: number; approved: number; cutoff_date: string;
@@ -502,7 +502,8 @@ export interface AnalyticsOverview {
 export interface Invoice { id: string; number: string; description: string; amount: number; status: string; due_date: string; paid_at: string | null;
   payment_method: string | null; payment_reference: string | null; status_note: string | null; party: string }
 export interface BillingOverview { issued: Invoice[]; payable: Invoice[]; summary: { count: number; issued_total: number; paid_total: number; outstanding: number; overdue: number } | null }
-export const competitionsQuery = queryOptions({ queryKey: ['competitions'], queryFn: () => rpc<CompetitionList>('competitions_list') });
+export const competitionsPageQuery = (page = 1) => queryOptions({ queryKey: ['competitions',page], queryFn: () => rpc<CompetitionList>('competitions_page', {_page:page}) });
+export const competitionsQuery = competitionsPageQuery();
 export const competitionQuery = (id: string) => queryOptions({ queryKey: ['competition', id], queryFn: () => rpc<CompetitionDetail>('competition_detail', { _id: id }) });
 export const matchQuery = (id: string) => queryOptions({ queryKey: ['match', id], queryFn: () => rpc<MatchDetail>('match_detail', { _id: id }) });
 export const scheduleQuery = queryOptions({ queryKey: ['schedule'], queryFn: () => rpc<Schedule>('my_schedule') });
