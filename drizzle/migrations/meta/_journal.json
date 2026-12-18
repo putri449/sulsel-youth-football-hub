@@ -85,6 +85,13 @@
       "when": 1797581200000,
       "tag": "0012_resend_delivery_status",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797581300000,
+      "tag": "0013_account_registration_workflow",
+      "breakpoints": true
     }
   ]
 }

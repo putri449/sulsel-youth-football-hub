@@ -126,4 +126,42 @@ describe("Supabase migration application", () => {
       "delivery_updated_at",
     ]);
   });
+
+  it("completes adult registration and rejects underage registration", async () => {
+    const accountId = "33333333-3333-4333-8333-333333333333";
+    await sql.unsafe(`
+      select set_config('request.jwt.claim.sub', '${accountId}', false);
+      select set_config('request.jwt.claims', '{"email":"adult@example.com","email_verified":true}', false);
+    `);
+
+    await sql.unsafe(`
+      select public.complete_registration(
+        'Wali Dewasa Uji', '1995-06-15', '081234567890', 'Kota Makassar',
+        '2026-12', '2026-12'
+      )
+    `);
+
+    const completed = await sql<{ registration_status: string; onboarding_completed_at: string }[]>`
+      select registration_status, onboarding_completed_at::text
+      from public.persons
+      where account_id = ${accountId}
+    `;
+    expect(completed[0]?.registration_status).toBe("active");
+    expect(completed[0]?.onboarding_completed_at).toBeTruthy();
+
+    const minorAccountId = "44444444-4444-4444-8444-444444444444";
+    await sql.unsafe(`
+      select set_config('request.jwt.claim.sub', '${minorAccountId}', false);
+      select set_config('request.jwt.claims', '{"email":"minor@example.com","email_verified":true}', false);
+    `);
+
+    await expect(
+      sql.unsafe(`
+        select public.complete_registration(
+          'Anak Uji', '2012-06-15', null, 'Kota Makassar',
+          '2026-12', '2026-12'
+        )
+      `),
+    ).rejects.toThrow("berusia 18 tahun ke atas");
+  });
 });

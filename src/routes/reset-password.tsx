@@ -40,8 +40,8 @@ function ResetPassword() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (password.length < 8) {
-      toast.error("Kata sandi minimal 8 karakter.");
+    if (password.length < 12) {
+      toast.error("Kata sandi minimal 12 karakter.");
       return;
     }
     setBusy(true);

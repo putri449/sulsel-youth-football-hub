@@ -3,18 +3,19 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Loader2, MailCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { rpc, REGENCIES, errMsg } from "@/lib/sfe";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/sfe/ui";
 
-type Mode = "masuk" | "daftar" | "lupa";
+type Mode = "masuk" | "daftar" | "lupa" | "lengkapi";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { mode?: Mode } => {
     const m = s["mode"];
-    return m === "daftar" || m === "lupa" ? { mode: m } : {};
+    return m === "daftar" || m === "lupa" || m === "lengkapi" ? { mode: m } : {};
   },
   head: () => ({
     meta: [
@@ -62,21 +63,59 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [phone, setPhone] = useState("");
+  const [regency, setRegency] = useState("");
   const [adult, setAdult] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<null | "confirm" | "reset">(null);
 
   useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/beranda", replace: true });
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (!data.session || mode === "lengkapi") return;
+      try {
+        const me = await rpc<{ person: { birth_date: string | null } }>("bootstrap_me");
+        void navigate(
+          me.person.birth_date
+            ? { to: "/beranda", replace: true }
+            : { to: "/auth", search: { mode: "lengkapi" }, replace: true },
+        );
+      } catch {
+        void navigate({ to: "/auth", search: { mode: "lengkapi" }, replace: true });
+      }
     });
-  }, [navigate]);
+  }, [navigate, mode]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
-      if (mode === "masuk") {
+      if (mode === "lengkapi") {
+        if (name.trim().length < 2) {
+          toast.error("Isi nama lengkap Anda.");
+          return;
+        }
+        if (!birthDate) {
+          toast.error("Tanggal lahir wajib diisi.");
+          return;
+        }
+        if (!adult || !termsAccepted || !privacyAccepted) {
+          toast.error("Lengkapi semua pernyataan dewasa dan consent.");
+          return;
+        }
+        await rpc("complete_registration", {
+          _full_name: name.trim(),
+          _birth_date: birthDate,
+          _phone: phone.trim() || null,
+          _regency: regency || null,
+          _terms_version: "2026-12",
+          _privacy_version: "2026-12",
+        });
+        toast.success("Registrasi akun selesai.");
+        void navigate({ to: "/beranda", replace: true });
+      } else if (mode === "masuk") {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) {
           toast.error("Email atau kata sandi salah, atau email belum dikonfirmasi.");
@@ -88,12 +127,16 @@ function AuthPage() {
           toast.error("Isi nama lengkap Anda.");
           return;
         }
-        if (password.length < 8) {
-          toast.error("Kata sandi minimal 8 karakter.");
+        if (password.length < 12) {
+          toast.error("Kata sandi minimal 12 karakter.");
           return;
         }
-        if (!adult) {
-          toast.error("Akun hanya untuk pengguna berusia 18 tahun ke atas.");
+        if (!birthDate) {
+          toast.error("Tanggal lahir wajib diisi.");
+          return;
+        }
+        if (!adult || !termsAccepted || !privacyAccepted) {
+          toast.error("Setujui pernyataan dewasa, ketentuan, dan privasi.");
           return;
         }
         const { data, error } = await supabase.auth.signUp({
@@ -105,7 +148,9 @@ function AuthPage() {
           toast.error("Pendaftaran gagal. Periksa email dan kata sandi Anda.");
           return;
         }
-        if (data.session) void navigate({ to: "/beranda", replace: true });
+        if (data.session) {
+          void navigate({ to: "/auth", search: { mode: "lengkapi" }, replace: true });
+        }
         else setSent("confirm");
       } else {
         await supabase.auth.resetPasswordForEmail(email.trim(), {
@@ -113,6 +158,8 @@ function AuthPage() {
         });
         setSent("reset");
       }
+    } catch (error) {
+      toast.error(errMsg(error));
     } finally {
       setBusy(false);
     }
@@ -128,13 +175,16 @@ function AuthPage() {
       setBusy(false);
       return;
     }
-    if (!("redirected" in r && r.redirected)) void navigate({ to: "/beranda", replace: true });
+    if (!("redirected" in r && r.redirected)) {
+      void navigate({ to: "/auth", search: { mode: "lengkapi" }, replace: true });
+    }
   }
 
   const titles: Record<Mode, string> = {
     masuk: "Masuk ke SFE",
     daftar: "Buat akun dewasa",
     lupa: "Pulihkan kata sandi",
+    lengkapi: "Lengkapi registrasi akun",
   };
 
   return (
@@ -182,6 +232,8 @@ function AuthPage() {
               <p className="mt-1 text-sm text-muted-foreground">
                 {mode === "daftar"
                   ? "Satu akun bisa dipakai sebagai wali, pengurus organisasi, dan pelatih sekaligus."
+                  : mode === "lengkapi"
+                    ? "Lengkapi identitas dewasa dan consent sebelum menggunakan SFE."
                   : mode === "lupa"
                     ? "Masukkan email akun Anda."
                     : "Lanjutkan ke ruang kerja Anda."}
@@ -202,9 +254,9 @@ function AuthPage() {
                     <span className="h-px flex-1 bg-border" />
                   </div>
                 </>
-              ) : (
+              ) : mode === "lupa" ? (
                 <div className="mt-6" />
-              )}
+              ) : null}
               <p className="mb-4 text-xs text-muted-foreground">
                 <Link to="/ketentuan" className="underline">
                   Ketentuan layanan
@@ -216,7 +268,7 @@ function AuthPage() {
                 (draf pengesahan pengelola)
               </p>
               <form onSubmit={submit} className="grid gap-4">
-                {mode === "daftar" ? (
+                {mode === "daftar" || mode === "lengkapi" ? (
                   <Field label="Nama lengkap" htmlFor="name">
                     <Input
                       id="name"
@@ -228,6 +280,46 @@ function AuthPage() {
                     />
                   </Field>
                 ) : null}
+                {mode === "daftar" || mode === "lengkapi" ? (
+                  <>
+                    <Field label="Tanggal lahir" htmlFor="birth-date" hint="Akun SFE hanya untuk pengguna berusia 18 tahun ke atas.">
+                      <Input
+                        id="birth-date"
+                        type="date"
+                        value={birthDate}
+                        onChange={(e) => setBirthDate(e.target.value)}
+                        required
+                      />
+                    </Field>
+                    {mode === "lengkapi" ? (
+                      <>
+                        <Field label="Nomor telepon" htmlFor="phone">
+                          <Input
+                            id="phone"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                            autoComplete="tel"
+                          />
+                        </Field>
+                        <Field label="Kabupaten/Kota" htmlFor="regency">
+                          <select
+                            id="regency"
+                            value={regency}
+                            onChange={(e) => setRegency(e.target.value)}
+                            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                          >
+                            <option value="">Belum diisi</option>
+                            {REGENCIES.map((item) => (
+                              <option key={item} value={item}>{item}</option>
+                            ))}
+                          </select>
+                        </Field>
+                      </>
+                    ) : null}
+                  </>
+                ) : null}
+                {mode !== "lengkapi" ? (
+                  <>
                 <Field label="Email" htmlFor="email">
                   <Input
                     id="email"
@@ -242,7 +334,7 @@ function AuthPage() {
                   <Field
                     label="Kata sandi"
                     htmlFor="password"
-                    {...(mode === "daftar" ? { hint: "Minimal 8 karakter." } : {})}
+                    {...(mode === "daftar" ? { hint: "Minimal 12 karakter." } : {})}
                   >
                     <Input
                       id="password"
@@ -254,18 +346,35 @@ function AuthPage() {
                     />
                   </Field>
                 ) : null}
-                {mode === "daftar" ? (
+                  </>
+                ) : null}
+                {mode === "daftar" || mode === "lengkapi" ? (
+                  <div className="grid gap-3">
                   <label className="flex items-start gap-2.5 text-sm">
                     <Checkbox
                       checked={adult}
                       onCheckedChange={(v) => setAdult(v === true)}
                       className="mt-0.5"
                     />
-                    <span>
-                      Saya berusia 18 tahun ke atas. Saya telah membaca ringkasan layanan dan
-                      pemberitahuan privasi SFE.
-                    </span>
+                    <span>Saya berusia 18 tahun ke atas dan membuat akun untuk diri sendiri.</span>
                   </label>
+                  <label className="flex items-start gap-2.5 text-sm">
+                    <Checkbox
+                      checked={termsAccepted}
+                      onCheckedChange={(v) => setTermsAccepted(v === true)}
+                      className="mt-0.5"
+                    />
+                    <span>Saya menyetujui versi 2026-12 Ketentuan layanan SFE.</span>
+                  </label>
+                  <label className="flex items-start gap-2.5 text-sm">
+                    <Checkbox
+                      checked={privacyAccepted}
+                      onCheckedChange={(v) => setPrivacyAccepted(v === true)}
+                      className="mt-0.5"
+                    />
+                    <span>Saya menyetujui versi 2026-12 Pemberitahuan privasi SFE.</span>
+                  </label>
+                  </div>
                 ) : null}
                 <Button type="submit" disabled={busy} size="lg">
                   {busy ? <Loader2 className="animate-spin" /> : null}
@@ -273,7 +382,9 @@ function AuthPage() {
                     ? "Masuk"
                     : mode === "daftar"
                       ? "Buat akun"
-                      : "Kirim tautan pemulihan"}
+                      : mode === "lengkapi"
+                        ? "Selesaikan registrasi"
+                        : "Kirim tautan pemulihan"}
                 </Button>
               </form>
               <div className="mt-5 grid gap-2 text-sm">
