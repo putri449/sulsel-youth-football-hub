@@ -57,6 +57,20 @@
       "when": 1797595742200,
       "tag": "0007_secure_selected_read_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797580800000,
+      "tag": "0008_training_overview_auth_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797581000000,
+      "tag": "0009_competition_tiebreakers",
+      "breakpoints": true
     }
   ]
 }

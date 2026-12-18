@@ -522,6 +522,9 @@ export interface CompetitionDetail {
     gf: number;
     ga: number;
     pts: number;
+    h2h_pts: number;
+    yellow_cards: number;
+    red_cards: number;
   }[];
   venues: { id: string; name: string; address: string | null; regency: string | null }[];
 }

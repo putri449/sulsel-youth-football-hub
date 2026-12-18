@@ -34,6 +34,25 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
 - **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
+## Database migrations
+
+Setiap migration Drizzle di `drizzle/migrations/` wajib memiliki pasangan SQL identik di
+`supabase/migrations/` menggunakan nama timestamp Supabase. Jangan mengubah migration yang
+sudah dipublikasikan; tambahkan migration baru.
+
+```sh
+bun run db:migration:check
+bun run db:migration:test
+bun run db:migration:dry-run
+bun run db:migration:push
+```
+
+`db:migration:test` memverifikasi pasangan file, mereset database Supabase lokal dari semua migration,
+dan menjalankan PostgreSQL dalam Testcontainers. Jalankan dengan Docker Desktop aktif.
+`db:migration:dry-run`
+emeriksa daftar migration remote sebelum penempatan production. `db:migration:push` baru
+boleh dijalankan setelah hasil dry-run disetujui.
+
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).

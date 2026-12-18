@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { competitionQuery, pageHead } from "@/lib/sfe-data";
+import { competitionQuery, pageHead, type MatchSummary } from "@/lib/sfe-data";
 import { supabase } from "@/integrations/supabase/client";
 import { queryOptions } from "@tanstack/react-query";
 import { unwrap, fmtDate, rpc } from "@/lib/sfe";
@@ -17,6 +17,46 @@ import { RpcForm, ActionButton } from "@/components/sfe/forms";
 import { MatchCards, money } from "@/components/sfe/module-common";
 import { Button } from "@/components/ui/button";
 import { RouteError, RouteNotFound } from "@/components/sfe/route-error";
+
+function KnockoutBracket({ matches }: { matches: MatchSummary[] }) {
+  if (!matches.length) return <Empty title="Belum ada pertandingan gugur" />;
+
+  const rounds = [...new Set(matches.map((match) => match.round_label))];
+  return (
+    <div className="overflow-x-auto pb-2">
+      <div className="grid min-w-max grid-flow-col auto-cols-[16rem] gap-4">
+        {rounds.map((round) => (
+          <section key={round} className="space-y-3">
+            <h3 className="text-sm font-bold">{round}</h3>
+            {matches
+              .filter((match) => match.round_label === round)
+              .map((match) => (
+                <Link
+                  key={match.id}
+                  to="/pertandingan/$id"
+                  params={{ id: match.id }}
+                  className="block border-l-2 border-primary/40 border-y border-r p-3"
+                >
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <StatusPill status={match.status} />
+                    <span className="text-xs text-muted-foreground">
+                      {match.venue_name ?? "Venue belum ditentukan"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-[1fr_auto] gap-x-3 text-sm">
+                    <span className="font-semibold">{match.home_name}</span>
+                    <span className="font-bold tabular-nums">{match.home_score}</span>
+                    <span className="font-semibold">{match.away_name}</span>
+                    <span className="font-bold tabular-nums">{match.away_score}</span>
+                  </div>
+                </Link>
+              ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
 const agesQuery = queryOptions({
   queryKey: ["age-groups"],
   queryFn: () => unwrap(supabase.from("age_groups").select("id,code").order("sort_order")),
@@ -466,7 +506,7 @@ function Competition() {
               <table className="w-full text-sm text-left">
                 <thead>
                   <tr>
-                    {["Tim", "Main", "M", "S", "K", "Gol", "Poin"].map((h) => (
+                    {["Tim", "Main", "M", "S", "K", "Gol", "H2H", "KY", "KM", "Poin"].map((h) => (
                       <th key={h} className="p-2">
                         {h}
                       </th>
@@ -486,6 +526,9 @@ function Competition() {
                         <td>
                           {s.gf}:{s.ga}
                         </td>
+                        <td>{s.h2h_pts}</td>
+                        <td>{s.yellow_cards}</td>
+                        <td>{s.red_cards}</td>
                         <td className="font-bold">{s.pts}</td>
                       </tr>
                     ))}
@@ -493,7 +536,7 @@ function Competition() {
               </table>
             </div>
           ) : (
-            <MatchCards matches={d.matches.filter((m) => m.category_id === cat.id)} />
+            <KnockoutBracket matches={d.matches.filter((m) => m.category_id === cat.id)} />
           )}
         </Panel>
       ))}

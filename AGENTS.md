@@ -10,13 +10,18 @@
 
 ## What Lovable manages
 
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
+Rules outside this block are the project's own. Change application integration
+pieces below in Lovable where an MCP/editor workflow is required. Copilot may
+create database migrations directly when the requested change is scoped and
+reviewable.
 
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
+- **Database migrations.** Copilot may add new SQL migrations under
+  `drizzle/migrations/` and mirror Lovable/Supabase migrations under
+  `supabase/migrations/`. Never edit already-published migrations or rewrite
+  Lovable git history. Create only additive migrations unless the user
+  explicitly requests a replacement; include reversibility and security checks
+  when applicable. When Lovable MCP is available, coordinate schema deployment
+  through it; otherwise report which migration still needs publishing.
 - **Generated files.** Do not edit a file whose header says it is automatically
   generated.
 - **AI gateway.** Keep model calls on Lovable's gateway, and keep
@@ -28,6 +33,25 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Database migration workflow
+- Keep migration filenames ordered and descriptive, for example
+  `0008_training_overview_auth_scope.sql` for the Drizzle journal and a matching
+  timestamped Supabase migration for Lovable/Supabase.
+- Prefer `CREATE OR REPLACE FUNCTION`, explicit `auth.uid()` binding, caller
+  authorization, `SECURITY INVOKER` for read projections, and least-privilege
+  `REVOKE`/`GRANT` statements. Do not use client-side-only role checks.
+- Never place secrets, private child identifiers, or personal data in migration
+  comments or generated filenames.
+- For every new Drizzle migration, create an identical Supabase mirror with a
+  timestamp filename and matching description suffix. Run
+  `bun run db:migration:test` before push; Docker Desktop must be running for
+  PostgreSQL Testcontainers. Run
+  `bun run db:migration:dry-run` before production deployment, then
+  `bun run db:migration:push` only after the remote preview is approved.
+- Validate migrations with the repository's SQL/tests and Supabase database
+  advisors when local or hosted tooling is available. Lovable MCP deployment may
+  be required even after files are committed.
 
 ## SFE architecture
 - Keep the responsive web/PWA on TanStack Start, with authenticated application pages under the existing pathless layout; native mobile is outside product scope.

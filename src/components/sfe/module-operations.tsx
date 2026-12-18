@@ -14,6 +14,8 @@ import { Panel, Empty, StatusPill, Pill } from "./ui";
 import { RpcForm, ActionButton } from "./forms";
 import { Button } from "@/components/ui/button";
 import { InvoiceInfo, money } from "./module-common";
+import { exportTrainingAttendance } from "@/lib/sfe-export";
+import { useState } from "react";
 export function ScheduleModule() {
   const { data: d } = useSuspenseQuery(scheduleQuery);
   return (
@@ -144,6 +146,7 @@ export function OfficialsModule({ reports = false }: { reports?: boolean }) {
 }
 export function TrainingModule() {
   const { data: d } = useSuspenseQuery(trainingQuery);
+  const [attendancePeriod, setAttendancePeriod] = useState<"monthly" | "semester">("monthly");
   return (
     <div className="space-y-5">
       <Panel title="Rencanakan latihan">
@@ -199,7 +202,34 @@ export function TrainingModule() {
         ))}
         {!d.sessions.length && <Empty title="Belum ada sesi latihan" />}
       </Panel>
-      <Panel title="Latihan anak Anda">
+      <Panel
+        title="Latihan anak Anda"
+        action={
+          d.children.length ? (
+            <div className="flex items-center gap-2">
+              <select
+                className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+                value={attendancePeriod}
+                onChange={(event) =>
+                  setAttendancePeriod(event.target.value as "monthly" | "semester")
+                }
+                aria-label="Periode rekap kehadiran"
+              >
+                <option value="monthly">Bulanan</option>
+                <option value="semester">Semester</option>
+              </select>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => exportTrainingAttendance(d.children, attendancePeriod)}
+              >
+                Unduh rekap
+              </Button>
+            </div>
+          ) : undefined
+        }
+      >
         {d.children.map((s, i) => (
           <div key={`${s.id}-${i}`} className="border-b py-4">
             <h3 className="font-bold">

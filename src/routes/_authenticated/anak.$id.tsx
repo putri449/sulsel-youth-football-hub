@@ -16,6 +16,8 @@ import { RpcForm, ActionButton } from "@/components/sfe/forms";
 import { DocList, DocUpload } from "@/components/sfe/documents";
 import { RouteError, RouteNotFound } from "@/components/sfe/route-error";
 import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import { downloadJson } from "@/lib/sfe-export";
 export const Route = createFileRoute("/_authenticated/anak/$id")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(childQuery(params.id)),
   head: () => pageHead("Profil anak"),
@@ -38,6 +40,31 @@ function Child() {
         subtitle={d.profile.football_id}
         action={<Pill>Profil privat</Pill>}
       />
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            downloadJson(`SFE-portabilitas-${d.profile.football_id}.json`, {
+              exported_at: new Date().toISOString(),
+              identity: d.person,
+              player_profile: d.profile,
+              guardian_relationships: d.relations,
+              consent_purposes: d.purposes,
+              consents: d.consents,
+              consent_history: d.history,
+              affiliations: d.affiliations,
+              roster_history: d.rosters,
+              documents_metadata: d.docs,
+              correction_requests: d.corrections,
+            })
+          }
+        >
+          <Download className="mr-2 size-4" />
+          Unduh arsip data anak
+        </Button>
+      </div>
       <Panel title="Identitas pemain">
         <dl>
           <KeyVal k="Tanggal lahir">{fmtDate(d.person.birth_date)}</KeyVal>
