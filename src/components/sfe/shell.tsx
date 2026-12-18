@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, useEffect, type ReactNode } from "react";
 import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -31,31 +31,37 @@ function navFor(ws: Workspace) {
   const mod = (label: string, icon: LucideIcon, slug: string) => ({
     label, icon, link: linkOptions({ to: "/modul/$slug", params: { slug } }),
   });
-  let main: { label: string; icon: LucideIcon; link: object }[];
-  let extra: { label: string; icon: LucideIcon; link: object }[];
+  const children = { label: "Anak", icon: Users, link: linkOptions({ to: "/anak" }) };
+  const coaches = { label: "Tim saya", icon: GraduationCap, link: linkOptions({ to: "/pelatih" }) };
+  const verification = { label: "Verifikasi", icon: ShieldCheck, link: linkOptions({ to: "/verifikasi" }) };
+  const platform = { label: "Platform", icon: ShieldCheck, link: linkOptions({ to: "/platform" }) };
+  const orgDetail = { label: "Organisasi", icon: Building2, link: linkOptions({ to: "/organisasi/$id", params: { id: ws.orgId ?? "" } }) };
+  type Item = typeof home | typeof notif | typeof account | typeof modules | typeof help | typeof orgs | typeof children | typeof coaches | typeof verification | typeof platform | typeof orgDetail | ReturnType<typeof mod>;
+  let main: Item[];
+  let extra: Item[];
   switch (ws.kind) {
     case "org":
       main = [
         home,
-        { label: "Organisasi", icon: Building2, link: linkOptions({ to: "/organisasi/$id", params: { id: ws.orgId ?? "" } }) },
+        orgDetail,
         mod("Kompetisi", Trophy, "kompetisi"),
       ];
       extra = [orgs, mod("Pendaftaran event", ClipboardCheck, "pendaftaran"), mod("Billing", ChartNoAxesColumn, "billing")];
       break;
     case "pelatih":
-      main = [home, { label: "Tim saya", icon: GraduationCap, link: linkOptions({ to: "/pelatih" }) }, mod("Latihan", Dumbbell, "latihan")];
+      main = [home, coaches, mod("Latihan", Dumbbell, "latihan")];
       extra = [orgs, mod("Perkembangan", ChartNoAxesColumn, "perkembangan")];
       break;
     case "verifier":
-      main = [home, { label: "Verifikasi", icon: ShieldCheck, link: linkOptions({ to: "/verifikasi" }) }, orgs];
+      main = [home, verification, orgs];
       extra = [];
       break;
     case "platform":
-      main = [home, { label: "Platform", icon: ShieldCheck, link: linkOptions({ to: "/platform" }) }, mod("Analitik", ChartNoAxesColumn, "asosiasi")];
+      main = [home, platform, mod("Analitik", ChartNoAxesColumn, "asosiasi")];
       extra = [orgs, mod("Billing", ClipboardCheck, "billing")];
       break;
     default:
-      main = [home, { label: "Anak", icon: Users, link: linkOptions({ to: "/anak" }) }, mod("Jadwal", CalendarDays, "jadwal")];
+      main = [home, children, mod("Jadwal", CalendarDays, "jadwal")];
       extra = [orgs, { label: "Profil pelatih", icon: GraduationCap, link: linkOptions({ to: "/pelatih" }) }];
   }
   return { mobile: [...main, notif, account], desktop: [...main, notif, ...extra, modules, help, account] };
@@ -97,7 +103,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const workspaces = useMemo(() => workspacesOf(me), [me]);
-  const [key, setKey] = useState<string>(() => window.localStorage.getItem(STORE_KEY) ?? "wali");
+  const [key, setKey] = useState<string>("wali");
+  useEffect(() => { setKey(window.localStorage.getItem(STORE_KEY) ?? "wali"); }, []);
   const workspace = workspaces.find((w) => w.key === key) ?? workspaces[0]!;
   const nav = navFor(workspace);
 

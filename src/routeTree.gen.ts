@@ -10,33 +10,241 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedBantuanRouteImport } from './routes/_authenticated/bantuan'
+import { Route as AuthenticatedBerandaRouteImport } from './routes/_authenticated/beranda'
+import { Route as AuthenticatedNotifikasiRouteImport } from './routes/_authenticated/notifikasi'
+import { Route as AuthenticatedPelatihRouteImport } from './routes/_authenticated/pelatih'
+import { Route as AuthenticatedPlatformRouteImport } from './routes/_authenticated/platform'
+import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
+import { Route as AuthenticatedVerifikasiRouteImport } from './routes/_authenticated/verifikasi'
+import { Route as AuthenticatedAnakIndexRouteImport } from './routes/_authenticated/anak.index'
+import { Route as AuthenticatedAnakIdRouteImport } from './routes/_authenticated/anak.$id'
+import { Route as AuthenticatedModulIndexRouteImport } from './routes/_authenticated/modul.index'
+import { Route as AuthenticatedModulSlugRouteImport } from './routes/_authenticated/modul.$slug'
+import { Route as AuthenticatedOrganisasiIndexRouteImport } from './routes/_authenticated/organisasi.index'
+import { Route as AuthenticatedOrganisasiIdRouteImport } from './routes/_authenticated/organisasi.$id'
+import { Route as AuthenticatedTimIdRouteImport } from './routes/_authenticated/tim.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedBantuanRoute = AuthenticatedBantuanRouteImport.update({
+  id: '/bantuan',
+  path: '/bantuan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBerandaRoute = AuthenticatedBerandaRouteImport.update({
+  id: '/beranda',
+  path: '/beranda',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNotifikasiRoute = AuthenticatedNotifikasiRouteImport.update({
+  id: '/notifikasi',
+  path: '/notifikasi',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPelatihRoute = AuthenticatedPelatihRouteImport.update({
+  id: '/pelatih',
+  path: '/pelatih',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPlatformRoute = AuthenticatedPlatformRouteImport.update({
+  id: '/platform',
+  path: '/platform',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVerifikasiRoute = AuthenticatedVerifikasiRouteImport.update({
+  id: '/verifikasi',
+  path: '/verifikasi',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAnakIndexRoute = AuthenticatedAnakIndexRouteImport.update({
+  id: '/anak/',
+  path: '/anak/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAnakIdRoute = AuthenticatedAnakIdRouteImport.update({
+  id: '/anak/$id',
+  path: '/anak/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedModulIndexRoute = AuthenticatedModulIndexRouteImport.update({
+  id: '/modul/',
+  path: '/modul/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedModulSlugRoute = AuthenticatedModulSlugRouteImport.update({
+  id: '/modul/$slug',
+  path: '/modul/$slug',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOrganisasiIndexRoute =
+  AuthenticatedOrganisasiIndexRouteImport.update({
+    id: '/organisasi/',
+    path: '/organisasi/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOrganisasiIdRoute =
+  AuthenticatedOrganisasiIdRouteImport.update({
+    id: '/organisasi/$id',
+    path: '/organisasi/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTimIdRoute = AuthenticatedTimIdRouteImport.update({
+  id: '/tim/$id',
+  path: '/tim/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/bantuan': typeof AuthenticatedBantuanRoute
+  '/beranda': typeof AuthenticatedBerandaRoute
+  '/notifikasi': typeof AuthenticatedNotifikasiRoute
+  '/pelatih': typeof AuthenticatedPelatihRoute
+  '/platform': typeof AuthenticatedPlatformRoute
+  '/profil': typeof AuthenticatedProfilRoute
+  '/verifikasi': typeof AuthenticatedVerifikasiRoute
+  '/anak/$id': typeof AuthenticatedAnakIdRoute
+  '/modul/$slug': typeof AuthenticatedModulSlugRoute
+  '/organisasi/$id': typeof AuthenticatedOrganisasiIdRoute
+  '/tim/$id': typeof AuthenticatedTimIdRoute
+  '/anak/': typeof AuthenticatedAnakIndexRoute
+  '/modul/': typeof AuthenticatedModulIndexRoute
+  '/organisasi/': typeof AuthenticatedOrganisasiIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/bantuan': typeof AuthenticatedBantuanRoute
+  '/beranda': typeof AuthenticatedBerandaRoute
+  '/notifikasi': typeof AuthenticatedNotifikasiRoute
+  '/pelatih': typeof AuthenticatedPelatihRoute
+  '/platform': typeof AuthenticatedPlatformRoute
+  '/profil': typeof AuthenticatedProfilRoute
+  '/verifikasi': typeof AuthenticatedVerifikasiRoute
+  '/anak/$id': typeof AuthenticatedAnakIdRoute
+  '/modul/$slug': typeof AuthenticatedModulSlugRoute
+  '/organisasi/$id': typeof AuthenticatedOrganisasiIdRoute
+  '/tim/$id': typeof AuthenticatedTimIdRoute
+  '/anak': typeof AuthenticatedAnakIndexRoute
+  '/modul': typeof AuthenticatedModulIndexRoute
+  '/organisasi': typeof AuthenticatedOrganisasiIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/bantuan': typeof AuthenticatedBantuanRoute
+  '/_authenticated/beranda': typeof AuthenticatedBerandaRoute
+  '/_authenticated/notifikasi': typeof AuthenticatedNotifikasiRoute
+  '/_authenticated/pelatih': typeof AuthenticatedPelatihRoute
+  '/_authenticated/platform': typeof AuthenticatedPlatformRoute
+  '/_authenticated/profil': typeof AuthenticatedProfilRoute
+  '/_authenticated/verifikasi': typeof AuthenticatedVerifikasiRoute
+  '/_authenticated/anak/$id': typeof AuthenticatedAnakIdRoute
+  '/_authenticated/modul/$slug': typeof AuthenticatedModulSlugRoute
+  '/_authenticated/organisasi/$id': typeof AuthenticatedOrganisasiIdRoute
+  '/_authenticated/tim/$id': typeof AuthenticatedTimIdRoute
+  '/_authenticated/anak/': typeof AuthenticatedAnakIndexRoute
+  '/_authenticated/modul/': typeof AuthenticatedModulIndexRoute
+  '/_authenticated/organisasi/': typeof AuthenticatedOrganisasiIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/bantuan'
+    | '/beranda'
+    | '/notifikasi'
+    | '/pelatih'
+    | '/platform'
+    | '/profil'
+    | '/verifikasi'
+    | '/anak/$id'
+    | '/modul/$slug'
+    | '/organisasi/$id'
+    | '/tim/$id'
+    | '/anak/'
+    | '/modul/'
+    | '/organisasi/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/bantuan'
+    | '/beranda'
+    | '/notifikasi'
+    | '/pelatih'
+    | '/platform'
+    | '/profil'
+    | '/verifikasi'
+    | '/anak/$id'
+    | '/modul/$slug'
+    | '/organisasi/$id'
+    | '/tim/$id'
+    | '/anak'
+    | '/modul'
+    | '/organisasi'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/bantuan'
+    | '/_authenticated/beranda'
+    | '/_authenticated/notifikasi'
+    | '/_authenticated/pelatih'
+    | '/_authenticated/platform'
+    | '/_authenticated/profil'
+    | '/_authenticated/verifikasi'
+    | '/_authenticated/anak/$id'
+    | '/_authenticated/modul/$slug'
+    | '/_authenticated/organisasi/$id'
+    | '/_authenticated/tim/$id'
+    | '/_authenticated/anak/'
+    | '/_authenticated/modul/'
+    | '/_authenticated/organisasi/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +256,170 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/bantuan': {
+      id: '/_authenticated/bantuan'
+      path: '/bantuan'
+      fullPath: '/bantuan'
+      preLoaderRoute: typeof AuthenticatedBantuanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/beranda': {
+      id: '/_authenticated/beranda'
+      path: '/beranda'
+      fullPath: '/beranda'
+      preLoaderRoute: typeof AuthenticatedBerandaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notifikasi': {
+      id: '/_authenticated/notifikasi'
+      path: '/notifikasi'
+      fullPath: '/notifikasi'
+      preLoaderRoute: typeof AuthenticatedNotifikasiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pelatih': {
+      id: '/_authenticated/pelatih'
+      path: '/pelatih'
+      fullPath: '/pelatih'
+      preLoaderRoute: typeof AuthenticatedPelatihRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/platform': {
+      id: '/_authenticated/platform'
+      path: '/platform'
+      fullPath: '/platform'
+      preLoaderRoute: typeof AuthenticatedPlatformRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profil': {
+      id: '/_authenticated/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof AuthenticatedProfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/verifikasi': {
+      id: '/_authenticated/verifikasi'
+      path: '/verifikasi'
+      fullPath: '/verifikasi'
+      preLoaderRoute: typeof AuthenticatedVerifikasiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/anak/': {
+      id: '/_authenticated/anak/'
+      path: '/anak'
+      fullPath: '/anak/'
+      preLoaderRoute: typeof AuthenticatedAnakIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/anak/$id': {
+      id: '/_authenticated/anak/$id'
+      path: '/anak/$id'
+      fullPath: '/anak/$id'
+      preLoaderRoute: typeof AuthenticatedAnakIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/modul/': {
+      id: '/_authenticated/modul/'
+      path: '/modul'
+      fullPath: '/modul/'
+      preLoaderRoute: typeof AuthenticatedModulIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/modul/$slug': {
+      id: '/_authenticated/modul/$slug'
+      path: '/modul/$slug'
+      fullPath: '/modul/$slug'
+      preLoaderRoute: typeof AuthenticatedModulSlugRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/organisasi/': {
+      id: '/_authenticated/organisasi/'
+      path: '/organisasi'
+      fullPath: '/organisasi/'
+      preLoaderRoute: typeof AuthenticatedOrganisasiIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/organisasi/$id': {
+      id: '/_authenticated/organisasi/$id'
+      path: '/organisasi/$id'
+      fullPath: '/organisasi/$id'
+      preLoaderRoute: typeof AuthenticatedOrganisasiIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tim/$id': {
+      id: '/_authenticated/tim/$id'
+      path: '/tim/$id'
+      fullPath: '/tim/$id'
+      preLoaderRoute: typeof AuthenticatedTimIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBantuanRoute: typeof AuthenticatedBantuanRoute
+  AuthenticatedBerandaRoute: typeof AuthenticatedBerandaRoute
+  AuthenticatedNotifikasiRoute: typeof AuthenticatedNotifikasiRoute
+  AuthenticatedPelatihRoute: typeof AuthenticatedPelatihRoute
+  AuthenticatedPlatformRoute: typeof AuthenticatedPlatformRoute
+  AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
+  AuthenticatedVerifikasiRoute: typeof AuthenticatedVerifikasiRoute
+  AuthenticatedAnakIdRoute: typeof AuthenticatedAnakIdRoute
+  AuthenticatedModulSlugRoute: typeof AuthenticatedModulSlugRoute
+  AuthenticatedOrganisasiIdRoute: typeof AuthenticatedOrganisasiIdRoute
+  AuthenticatedTimIdRoute: typeof AuthenticatedTimIdRoute
+  AuthenticatedAnakIndexRoute: typeof AuthenticatedAnakIndexRoute
+  AuthenticatedModulIndexRoute: typeof AuthenticatedModulIndexRoute
+  AuthenticatedOrganisasiIndexRoute: typeof AuthenticatedOrganisasiIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBantuanRoute: AuthenticatedBantuanRoute,
+  AuthenticatedBerandaRoute: AuthenticatedBerandaRoute,
+  AuthenticatedNotifikasiRoute: AuthenticatedNotifikasiRoute,
+  AuthenticatedPelatihRoute: AuthenticatedPelatihRoute,
+  AuthenticatedPlatformRoute: AuthenticatedPlatformRoute,
+  AuthenticatedProfilRoute: AuthenticatedProfilRoute,
+  AuthenticatedVerifikasiRoute: AuthenticatedVerifikasiRoute,
+  AuthenticatedAnakIdRoute: AuthenticatedAnakIdRoute,
+  AuthenticatedModulSlugRoute: AuthenticatedModulSlugRoute,
+  AuthenticatedOrganisasiIdRoute: AuthenticatedOrganisasiIdRoute,
+  AuthenticatedTimIdRoute: AuthenticatedTimIdRoute,
+  AuthenticatedAnakIndexRoute: AuthenticatedAnakIndexRoute,
+  AuthenticatedModulIndexRoute: AuthenticatedModulIndexRoute,
+  AuthenticatedOrganisasiIndexRoute: AuthenticatedOrganisasiIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

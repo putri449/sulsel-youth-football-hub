@@ -5,7 +5,7 @@
 - Login email + Google aktif; admin/verifier pertama didaftarkan (ahlamzulfadlirahmani03@gmail.com)
 - Halaman depan, login/daftar/lupa sandi, reset sandi, kerangka navigasi per peran, komponen dokumen
 
-## Belum (terhenti karena kredit habis)
+## Sedang dikerjakan
 - Halaman: /beranda, /anak, /anak/$id, /organisasi, /organisasi/$id, /tim/$id, /pelatih, /notifikasi, /profil, /verifikasi, /platform, /bantuan
 - Modul UI-first data contoh: /modul dan /modul/$slug (kompetisi, pendaftaran, jadwal, pertandingan, klasemen, wasit, laporan, latihan, perkembangan, scouting, asosiasi, billing)
 - Perbaiki error build (tautan ke halaman yang belum dibuat), lalu uji alur wali → SSB → roster di browser
