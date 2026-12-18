@@ -6,6 +6,7 @@ import { useWorkspace } from "@/components/sfe/shell";
 import { RpcForm, ActionButton } from "@/components/sfe/forms";
 import { Panel, PageHeader, StatusPill, ReasonDialog, useAct, Empty } from "@/components/sfe/ui";
 import { RouteError, RouteNotFound } from "@/components/sfe/route-error";
+import { exportAudit } from "@/lib/sfe-export";
 import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/platform")({
   beforeLoad: async ({ context }) => {
@@ -203,7 +204,8 @@ function Platform() {
       ) : null}
       <Panel
         title="Audit platform"
-        description="50 catatan terbaru. Audit hanya-baca dan tidak dapat diubah."
+        description="50 catatan terbaru. Ekspor memuat seluruh catatan sesuai hak akses, tanpa identitas anak atau rincian kasus."
+        action={me.platform_roles.some(r => ["PAD", "AUD", "GOV"].includes(r)) ? <Button size="sm" variant="outline" disabled={act.pending} onClick={() => act.run(exportAudit, "Audit diekspor.")}>Ekspor audit (CSV)</Button> : null}
       >
         {d.audit.length ? (
           d.audit.map((a) => (

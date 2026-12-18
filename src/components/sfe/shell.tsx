@@ -23,6 +23,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { meQuery, workspacesOf, defaultWorkspaceKey, type Me, type Workspace } from "@/lib/sfe";
 import { cn } from "@/lib/utils";
 import { selectCls } from "./ui";
+import { OfflineBanner } from "./offline-banner";
 
 interface Ctx {
   me: Me;
@@ -262,6 +263,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           id="konten"
           className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 lg:px-8 lg:pb-12 lg:pt-8"
         >
+          <OfflineBanner />
           {children}
         </main>
 

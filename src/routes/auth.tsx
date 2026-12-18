@@ -142,6 +142,7 @@ function AuthPage() {
                   </div>
                 </>
               ) : <div className="mt-6" />}
+              <p className="mb-4 text-xs text-muted-foreground"><Link to="/ketentuan" className="underline">Ketentuan layanan</Link> · <Link to="/privasi" className="underline">Pemberitahuan privasi</Link> (draf pengesahan pengelola)</p>
               <form onSubmit={submit} className="grid gap-4">
                 {mode === "daftar" ? (
                   <Field label="Nama lengkap" htmlFor="name">
@@ -160,7 +161,7 @@ function AuthPage() {
                 {mode === "daftar" ? (
                   <label className="flex items-start gap-2.5 text-sm">
                     <Checkbox checked={adult} onCheckedChange={(v) => setAdult(v === true)} className="mt-0.5" />
-                    <span>Saya berusia 18 tahun ke atas dan menyetujui ketentuan layanan serta pemberitahuan privasi SFE.</span>
+                    <span>Saya berusia 18 tahun ke atas. Saya telah membaca ringkasan layanan dan pemberitahuan privasi SFE.</span>
                   </label>
                 ) : null}
                 <Button type="submit" disabled={busy} size="lg">

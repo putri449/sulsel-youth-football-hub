@@ -190,3 +190,16 @@
   background-image:
     repeating-linear-gradient(90deg, oklch(1 0 0 / 4%) 0 56px, transparent 56px 112px);
 }
+
+.print-only { display: none; }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body { background: white; color: black; }
+  aside, nav, header, button, .no-print { display: none !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  main > div > * { display: none !important; }
+  main > div > .print-only, main > div > .print-roster { display: block !important; }
+  .print-roster { border: 0; box-shadow: none; padding: 0; }
+  .print-roster > div { break-inside: avoid; }
+  .lg\:pl-64 { padding-left: 0 !important; }
+}

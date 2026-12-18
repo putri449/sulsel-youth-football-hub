@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { reportsQuery, pageHead } from "@/lib/sfe-data";
 import { useWorkspace } from "@/components/sfe/shell";
@@ -48,6 +48,7 @@ function Help() {
           ))}
         </div>
       </Panel>
+      <Panel title="Dokumen layanan"><div className="flex flex-wrap gap-4 text-sm font-semibold text-primary"><Link to="/ketentuan">Ketentuan layanan</Link><Link to="/privasi">Pemberitahuan privasi</Link></div><p className="mt-2 text-xs text-muted-foreground">Ringkasan operasional; pengesahan dokumen hukum masih menunggu pengelola.</p></Panel>
       <Panel title="Perlindungan anak & data">
         <p className="text-sm leading-relaxed text-muted-foreground">
           Data anak privat secara default. SFE tidak menyediakan ranking anak publik, prediksi AI

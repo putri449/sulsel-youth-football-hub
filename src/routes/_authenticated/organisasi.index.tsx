@@ -8,6 +8,8 @@ import { useWorkspace } from "@/components/sfe/shell";
 import { RpcForm, ActionButton } from "@/components/sfe/forms";
 import { PageHeader, Panel, Empty, StatusPill, Pill } from "@/components/sfe/ui";
 import { RouteError, RouteNotFound } from "@/components/sfe/route-error";
+import { exportOrganizations } from "@/lib/sfe-export";
+import { useAct } from "@/components/sfe/ui";
 import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/organisasi/")({
   validateSearch: pageSearch,
@@ -30,6 +32,7 @@ function Organizations() {
   const { me } = useWorkspace();
   const [add, setAdd] = useState(false);
   const nav = useNavigate();
+  const act = useAct();
   return (
     <div className="space-y-5">
       <PageHeader
@@ -41,6 +44,7 @@ function Organizations() {
           </Button>
         }
       />
+      <div><Button variant="outline" disabled={act.pending} onClick={() => act.run(exportOrganizations, "Daftar organisasi terverifikasi diekspor.")}>Ekspor organisasi terverifikasi (CSV)</Button></div>
       {invites.length ? (
         <Panel title="Undangan untuk Anda">
           {invites.map((i) => (

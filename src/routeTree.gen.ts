@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as KetentuanRouteImport } from './routes/ketentuan'
+import { Route as PrivasiRouteImport } from './routes/privasi'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedBantuanRouteImport } from './routes/_authenticated/bantuan'
 import { Route as AuthenticatedBerandaRouteImport } from './routes/_authenticated/beranda'
@@ -43,6 +45,16 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KetentuanRoute = KetentuanRouteImport.update({
+  id: '/ketentuan',
+  path: '/ketentuan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivasiRoute = PrivasiRouteImport.update({
+  id: '/privasi',
+  path: '/privasi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -143,6 +155,8 @@ const AuthenticatedTimIdRoute = AuthenticatedTimIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/ketentuan': typeof KetentuanRoute
+  '/privasi': typeof PrivasiRoute
   '/reset-password': typeof ResetPasswordRoute
   '/bantuan': typeof AuthenticatedBantuanRoute
   '/beranda': typeof AuthenticatedBerandaRoute
@@ -165,6 +179,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/ketentuan': typeof KetentuanRoute
+  '/privasi': typeof PrivasiRoute
   '/reset-password': typeof ResetPasswordRoute
   '/bantuan': typeof AuthenticatedBantuanRoute
   '/beranda': typeof AuthenticatedBerandaRoute
@@ -189,6 +205,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/ketentuan': typeof KetentuanRoute
+  '/privasi': typeof PrivasiRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/bantuan': typeof AuthenticatedBantuanRoute
   '/_authenticated/beranda': typeof AuthenticatedBerandaRoute
@@ -213,6 +231,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/ketentuan'
+    | '/privasi'
     | '/reset-password'
     | '/bantuan'
     | '/beranda'
@@ -235,6 +255,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/ketentuan'
+    | '/privasi'
     | '/reset-password'
     | '/bantuan'
     | '/beranda'
@@ -258,6 +280,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/ketentuan'
+    | '/privasi'
     | '/reset-password'
     | '/_authenticated/bantuan'
     | '/_authenticated/beranda'
@@ -282,6 +306,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  KetentuanRoute: typeof KetentuanRoute
+  PrivasiRoute: typeof PrivasiRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
@@ -306,6 +332,20 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ketentuan': {
+      id: '/ketentuan'
+      path: '/ketentuan'
+      fullPath: '/ketentuan'
+      preLoaderRoute: typeof KetentuanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privasi': {
+      id: '/privasi'
+      path: '/privasi'
+      fullPath: '/privasi'
+      preLoaderRoute: typeof PrivasiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -484,6 +524,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  KetentuanRoute: KetentuanRoute,
+  PrivasiRoute: PrivasiRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
