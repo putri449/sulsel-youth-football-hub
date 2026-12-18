@@ -61,8 +61,8 @@ function Profile() {
           ))}
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Gunakan pilihan Peran aktif untuk berpindah ruang kerja. Hak akses tetap diperiksa pada
-          setiap tindakan.
+          Gunakan pilihan Ruang kerja untuk berpindah konteks. Hak akses tetap diperiksa pada setiap
+          tindakan.
         </p>
       </Panel>
       <Panel

@@ -51,6 +51,11 @@ function navFor(ws: Workspace, me: Me) {
     icon: LayoutGrid,
     link: linkOptions({ to: "/modul" }),
   };
+  const onboarding = {
+    label: "Mulai di SFE",
+    icon: LayoutGrid,
+    link: linkOptions({ to: "/mulai" }),
+  };
   const availableModules = modulesForWorkspace(me, ws);
   const help = { label: "Bantuan & lapor", icon: LifeBuoy, link: linkOptions({ to: "/bantuan" }) };
   const orgs = { label: "Organisasi", icon: Building2, link: linkOptions({ to: "/organisasi" }) };
@@ -85,10 +90,15 @@ function navFor(ws: Workspace, me: Me) {
     | typeof platform
     | typeof orgDetail
     | typeof modulesItem
+    | typeof onboarding
     | ReturnType<typeof mod>;
   let main: Item[];
   let extra: Item[];
   switch (ws.kind) {
+    case "account":
+      main = [home, onboarding];
+      extra = [orgs];
+      break;
     case "org":
       main = [home, orgDetail, mod("Kompetisi", Trophy, "kompetisi")];
       extra = [
@@ -131,8 +141,12 @@ function navFor(ws: Workspace, me: Me) {
         mod("Laporan", ClipboardCheck, "laporan"),
       ];
       break;
-    default:
+    case "wali":
       main = [home, children, mod("Jadwal", CalendarDays, "jadwal")];
+      extra = [orgs];
+      break;
+    default:
+      main = [home];
       extra = [orgs];
   }
   return {
@@ -190,7 +204,7 @@ function WorkspaceSelect({ id, dark = false }: { id: string; dark?: boolean }) {
           dark ? "text-sidebar-foreground/70" : "text-muted-foreground",
         )}
       >
-        Peran aktif
+        Ruang kerja
       </label>
       <select
         id={id}

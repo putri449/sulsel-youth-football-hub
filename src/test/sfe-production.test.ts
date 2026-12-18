@@ -24,14 +24,16 @@ describe("production workspace defaults", () => {
     expect(heldRoles(account(["SCT", "PAD"]))).toEqual(["USER", "SCT", "PAD"]));
   it("starts a PAD+VER account in platform instead of guardian", () =>
     expect(defaultWorkspaceKey(account(["PAD", "VER"]))).toBe("platform"));
+  it("starts an account without domain roles in the neutral workspace", () =>
+    expect(defaultWorkspaceKey(account([]))).toBe("account"));
   it("gives a scout-only account its own workspace, not inaccessible platform", () =>
     expect(defaultWorkspaceKey(account(["SCT"]))).toBe("scout"));
   it("starts a verifier-only account in verification", () =>
     expect(defaultWorkspaceKey(account(["VER"]))).toBe("verifier"));
   it("honors a valid explicit choice even for admins", () =>
-    expect(defaultWorkspaceKey(account(["PAD"]), "wali")).toBe("wali"));
+    expect(defaultWorkspaceKey(account(["PAD"]), "platform")).toBe("platform"));
   it("does not restore a revoked workspace", () =>
-    expect(defaultWorkspaceKey(account([]), "platform")).toBe("wali"));
+    expect(defaultWorkspaceKey(account([]), "platform")).toBe("account"));
 });
 describe("authentication session cleanup", () => {
   it("uses global sign-out and clears the active workspace preference", () => {

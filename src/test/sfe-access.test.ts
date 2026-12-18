@@ -47,11 +47,11 @@ describe("SFE multi-role account", () => {
     expect(workspacesOf(account).map((w) => w.key)).toEqual(["wali", "org:o1", "pelatih"]);
   });
   it("does not create admin or verifier workspaces without granted platform roles", () => {
+    expect(workspacesOf(me()).map((workspace) => workspace.kind)).toEqual(["account"]);
     expect(workspacesOf(me()).some((w) => ["platform", "verifier"].includes(w.kind))).toBe(false);
   });
   it("makes both verifier and platform workspaces available when both roles are granted", () => {
     expect(workspacesOf(me({ platform_roles: ["PAD", "VER"] })).map((w) => w.key)).toEqual([
-      "wali",
       "verifier",
       "platform",
     ]);
@@ -61,7 +61,7 @@ describe("SFE multi-role account", () => {
       workspacesOf(me({ platform_roles: ["AST"] })).map((workspace) => workspace.key),
     ).toContain("association");
     expect(workspacesOf(me({ platform_roles: ["SUP"] })).map((workspace) => workspace.key)).toEqual(
-      ["wali"],
+      ["account"],
     );
   });
   it("retains multiple membership roles without duplicating an organization workspace", () => {

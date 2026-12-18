@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Loader2, MailCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { rpc, REGENCIES, errMsg } from "@/lib/sfe";
+import { rpc, REGENCIES, errMsg, onboardingDismissedKey, workspacesOf } from "@/lib/sfe";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,14 +86,46 @@ function AuthPage() {
       if (mode === "lengkapi") return;
       try {
         const me = await rpc<{
-          person: { birth_date: string | null; email: string | null; registration_status: string };
+          person: {
+            id: string;
+            birth_date: string | null;
+            email: string | null;
+            registration_status: string;
+          };
+          platform_roles: string[];
+          memberships: {
+            id: string;
+            organization_id: string;
+            role: string;
+            org_name: string;
+            org_type: string;
+            org_status: string;
+          }[];
+          team_assignments: {
+            id: string;
+            team_id: string;
+            team_name: string;
+            organization_id: string;
+            org_name: string;
+            role: string;
+          }[];
+          official_assignments_count: number;
+          children_count: number;
+          pending_invitations: number;
+          unread_notifications: number;
         }>("bootstrap_me");
         if (me.person.registration_status === "pending_email") {
           setEmail(me.person.email ?? "");
           setSent("confirm");
           await supabase.auth.signOut({ scope: "local" });
         } else if (me.person.registration_status === "active" && me.person.birth_date) {
-          void navigate({ to: "/beranda", replace: true });
+          const hasWorkspace = workspacesOf(me).some((workspace) => workspace.kind !== "account");
+          const onboardingDismissed =
+            window.localStorage.getItem(onboardingDismissedKey(me.person.id)) === "true";
+          void navigate({
+            to: !hasWorkspace && !onboardingDismissed ? "/mulai" : "/beranda",
+            replace: true,
+          });
         } else {
           void navigate({ to: "/auth", search: { mode: "lengkapi" }, replace: true });
         }
@@ -164,7 +196,7 @@ function AuthPage() {
           _privacy_version: "2026-12",
         });
         toast.success("Registrasi akun selesai.");
-        void navigate({ to: "/beranda", replace: true });
+        void navigate({ to: "/mulai", replace: true });
       } else if (mode === "masuk") {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) {

@@ -247,7 +247,15 @@ export function ageOf(birthDate: string | null | undefined): number | null {
 
 // ---------- ruang kerja (peran aktif) ----------
 export type WorkspaceKind =
-  "wali" | "org" | "pelatih" | "official" | "verifier" | "association" | "platform" | "scout";
+  | "account"
+  | "wali"
+  | "org"
+  | "pelatih"
+  | "official"
+  | "verifier"
+  | "association"
+  | "platform"
+  | "scout";
 export interface Workspace {
   key: string;
   kind: WorkspaceKind;
@@ -256,10 +264,18 @@ export interface Workspace {
   orgId?: string;
 }
 
+export const onboardingDismissedKey = (personId: string) => `sfe.onboarding.${personId}`;
+
 export function workspacesOf(me: Me): Workspace[] {
-  const list: Workspace[] = [
-    { key: "wali", kind: "wali", label: "Orang tua / Wali", hint: "Anak, persetujuan, dan jadwal" },
-  ];
+  const list: Workspace[] = [];
+  if (me.children_count > 0) {
+    list.push({
+      key: "wali",
+      kind: "wali",
+      label: "Orang tua / Wali",
+      hint: "Anak, persetujuan, dan jadwal",
+    });
+  }
   const seen = new Set<string>();
   for (const m of me.memberships) {
     if ((m.role === "OWN" || m.role === "OADM") && !seen.has(m.organization_id)) {
@@ -320,6 +336,14 @@ export function workspacesOf(me: Me): Workspace[] {
       label: "Pemandu bakat",
       hint: "Akses terbatas atas keputusan wali",
     });
+  if (list.length === 0) {
+    list.push({
+      key: "account",
+      kind: "account",
+      label: "Akun SFE",
+      hint: "Pilih alur penggunaan SFE",
+    });
+  }
   return list;
 }
 
@@ -348,6 +372,6 @@ export function defaultWorkspaceKey(me: Me, saved?: string | null): string {
   return (
     spaces.find((w) => w.kind === "org")?.key ??
     spaces.find((w) => w.kind === "pelatih")?.key ??
-    "wali"
+    "account"
   );
 }

@@ -40,6 +40,13 @@ function Beranda() {
       icon: LayoutGrid,
     },
     {
+      key: "onboarding",
+      to: "/mulai" as const,
+      title: "Pilih alur penggunaan",
+      text: "Mulai sebagai wali, pengelola organisasi, atau terima undangan.",
+      icon: LayoutGrid,
+    },
+    {
       key: "help",
       to: "/bantuan" as const,
       title: "Privasi & safeguarding",
@@ -49,6 +56,7 @@ function Beranda() {
   ].filter(
     (item) =>
       (item.key !== "guardian" || workspace.kind === "wali") &&
+      (item.key !== "onboarding" || workspace.kind === "account") &&
       (item.key !== "modules" || modulesForWorkspace(me, workspace).length > 0),
   );
 
@@ -82,7 +90,11 @@ function Beranda() {
                     ? "/pelatih"
                     : workspace.kind === "org"
                       ? "/organisasi"
-                      : "/anak"
+                      : workspace.kind === "account"
+                        ? "/mulai"
+                        : workspace.kind === "wali"
+                          ? "/anak"
+                          : "/modul"
             }
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary-foreground px-4 py-2.5 text-sm font-bold text-primary"
           >

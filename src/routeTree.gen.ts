@@ -17,6 +17,7 @@ import { Route as PrivasiRouteImport } from './routes/privasi'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedBantuanRouteImport } from './routes/_authenticated/bantuan'
 import { Route as AuthenticatedBerandaRouteImport } from './routes/_authenticated/beranda'
+import { Route as AuthenticatedMulaiRouteImport } from './routes/_authenticated/mulai'
 import { Route as AuthenticatedNotifikasiRouteImport } from './routes/_authenticated/notifikasi'
 import { Route as AuthenticatedPelatihRouteImport } from './routes/_authenticated/pelatih'
 import { Route as AuthenticatedPlatformRouteImport } from './routes/_authenticated/platform'
@@ -70,6 +71,11 @@ const AuthenticatedBantuanRoute = AuthenticatedBantuanRouteImport.update({
 const AuthenticatedBerandaRoute = AuthenticatedBerandaRouteImport.update({
   id: '/beranda',
   path: '/beranda',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMulaiRoute = AuthenticatedMulaiRouteImport.update({
+  id: '/mulai',
+  path: '/mulai',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNotifikasiRoute = AuthenticatedNotifikasiRouteImport.update({
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/bantuan': typeof AuthenticatedBantuanRoute
   '/beranda': typeof AuthenticatedBerandaRoute
+  '/mulai': typeof AuthenticatedMulaiRoute
   '/notifikasi': typeof AuthenticatedNotifikasiRoute
   '/pelatih': typeof AuthenticatedPelatihRoute
   '/platform': typeof AuthenticatedPlatformRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/bantuan': typeof AuthenticatedBantuanRoute
   '/beranda': typeof AuthenticatedBerandaRoute
+  '/mulai': typeof AuthenticatedMulaiRoute
   '/notifikasi': typeof AuthenticatedNotifikasiRoute
   '/pelatih': typeof AuthenticatedPelatihRoute
   '/platform': typeof AuthenticatedPlatformRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/bantuan': typeof AuthenticatedBantuanRoute
   '/_authenticated/beranda': typeof AuthenticatedBerandaRoute
+  '/_authenticated/mulai': typeof AuthenticatedMulaiRoute
   '/_authenticated/notifikasi': typeof AuthenticatedNotifikasiRoute
   '/_authenticated/pelatih': typeof AuthenticatedPelatihRoute
   '/_authenticated/platform': typeof AuthenticatedPlatformRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/bantuan'
     | '/beranda'
+    | '/mulai'
     | '/notifikasi'
     | '/pelatih'
     | '/platform'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/bantuan'
     | '/beranda'
+    | '/mulai'
     | '/notifikasi'
     | '/pelatih'
     | '/platform'
@@ -285,6 +296,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/bantuan'
     | '/_authenticated/beranda'
+    | '/_authenticated/mulai'
     | '/_authenticated/notifikasi'
     | '/_authenticated/pelatih'
     | '/_authenticated/platform'
@@ -367,6 +379,13 @@ declare module '@tanstack/react-router' {
       path: '/beranda'
       fullPath: '/beranda'
       preLoaderRoute: typeof AuthenticatedBerandaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mulai': {
+      id: '/_authenticated/mulai'
+      path: '/mulai'
+      fullPath: '/mulai'
+      preLoaderRoute: typeof AuthenticatedMulaiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notifikasi': {
@@ -480,6 +499,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBantuanRoute: typeof AuthenticatedBantuanRoute
   AuthenticatedBerandaRoute: typeof AuthenticatedBerandaRoute
+  AuthenticatedMulaiRoute: typeof AuthenticatedMulaiRoute
   AuthenticatedNotifikasiRoute: typeof AuthenticatedNotifikasiRoute
   AuthenticatedPelatihRoute: typeof AuthenticatedPelatihRoute
   AuthenticatedPlatformRoute: typeof AuthenticatedPlatformRoute
@@ -500,6 +520,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBantuanRoute: AuthenticatedBantuanRoute,
   AuthenticatedBerandaRoute: AuthenticatedBerandaRoute,
+  AuthenticatedMulaiRoute: AuthenticatedMulaiRoute,
   AuthenticatedNotifikasiRoute: AuthenticatedNotifikasiRoute,
   AuthenticatedPelatihRoute: AuthenticatedPelatihRoute,
   AuthenticatedPlatformRoute: AuthenticatedPlatformRoute,
