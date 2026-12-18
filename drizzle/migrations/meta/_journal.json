@@ -50,6 +50,13 @@
       "when": 1797595383847,
       "tag": "0006_sfe_match_integrity",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797595742200,
+      "tag": "0007_secure_selected_read_functions",
+      "breakpoints": true
     }
   ]
 }
