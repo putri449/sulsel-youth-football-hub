@@ -1,4 +1,4 @@
-project_id = "aosnolbaixtjgrpgrolw"
+project_id = "jlfnmamxschrwrymkomh"
 
 [functions.send-critical-emails]
 verify_jwt = true

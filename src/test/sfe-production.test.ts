@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { defaultWorkspaceKey, heldRoles, type Me } from "@/lib/sfe";
 import { csvCell, csvText } from "@/lib/sfe-export";
+import { createDocumentObjectId } from "@/components/sfe/documents";
 const account = (roles: string[], children = 0): Me => ({
   person: {
     id: "test",
@@ -83,4 +84,14 @@ describe("CSV exports", () => {
     expect(csvCell('  =HYPERLINK("x")')).toBe('"\'  =HYPERLINK(""x"")"'));
   it("preserves commas, quotes, and multiline field content", () =>
     expect(csvText(["Nama"], [['SSB "A", B\nC']])).toBe('\uFEFF"Nama"\r\n"SSB ""A"", B\nC"'));
+});
+
+describe("document upload identifiers", () => {
+  it("generates a UUID v4 when randomUUID is unavailable", () => {
+    const cryptoApi = {
+      getRandomValues: (bytes: Uint8Array) => bytes.fill(0x10),
+    } as unknown as Crypto;
+
+    expect(createDocumentObjectId(cryptoApi)).toBe("10101010-1010-4010-9010-101010101010");
+  });
 });
